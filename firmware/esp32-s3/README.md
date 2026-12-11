@@ -5,7 +5,7 @@
 The ESP32-S3 communicates with the Deniska backend over verified HTTPS. The backend URL is configured separately from Wi-Fi credentials in the local-only `include/secrets.h` file:
 
 ```cpp
-#define DENISKA_API_BASE_URL "https://deniska-learning-api-92ot.onrender.com"
+#define DENISKA_API_BASE_URL "https://deniska-ai-learning-agent.onrender.com"
 ```
 
 Copy `include/secrets.example.h` to `include/secrets.h` on the development computer. Never commit `secrets.h`. Wi-Fi SSID/password and the per-device token are provisioned at runtime and stored in ESP32 NVS; they are not compiled into firmware.
