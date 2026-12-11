@@ -465,7 +465,7 @@ void startBle() {
     NimBLECharacteristic* config = service->createCharacteristic(
         CONFIG_UUID, NIMBLE_PROPERTY::WRITE_ENC);
     config->setCallbacks(&configCallbacks);
-    service->start();
+    server->start();
     NimBLEAdvertising* advertising = NimBLEDevice::getAdvertising();
     advertising->addServiceUUID(SERVICE_UUID);
     advertising->start();

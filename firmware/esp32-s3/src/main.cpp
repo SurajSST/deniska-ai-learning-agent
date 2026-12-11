@@ -198,7 +198,7 @@ void postCommandAck(const char* deviceToken, const QueuedAck& ack) {
     http.setTimeout(4000);
     http.addHeader("Content-Type", "application/json");
     http.addHeader("X-Device-Token", deviceToken);
-    const int code = http.POST(reinterpret_cast<const uint8_t*>(ack.body), strlen(ack.body));
+    const int code = http.POST(String(ack.body));
     Serial.printf("Remote command acknowledgement: HTTP %d\n", code);
     http.end();
 }
