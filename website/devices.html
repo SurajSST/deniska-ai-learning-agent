@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111e"><link rel="manifest" href="manifest.json"><title>Connect Deniska ESP32-S3 | Deniska</title>
+<style>
+:root{color-scheme:dark;--bg:#07111e;--panel:#122238;--ink:#f3f7ff;--muted:#b6c4d8;--mint:#8df0cf;--line:#ffffff20;--red:#ffb5b5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#23476b 0,transparent 36%),var(--bg);color:var(--ink);font:15px/1.65 system-ui,sans-serif}.wrap{width:min(850px,calc(100% - 30px));margin:auto}header{border-bottom:1px solid var(--line)}nav{height:64px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:800;color:var(--ink);text-decoration:none}a{color:var(--mint)}main{padding:36px 0 65px}.eyebrow{font-size:11px;letter-spacing:.15em;color:var(--mint);font-weight:800;text-transform:uppercase}h1{font-size:clamp(32px,6vw,46px);line-height:1.08;margin:8px 0 12px}.muted{color:var(--muted)}.panel{background:linear-gradient(145deg,#172940,#0e1a2b);border:1px solid var(--line);border-radius:17px;padding:20px;margin:14px 0}.notice{border-left:3px solid var(--mint);background:#0b1b2b;padding:12px 14px;color:var(--muted);border-radius:5px}.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}.field input{width:100%;padding:11px 12px;border-radius:10px;background:#081626;color:var(--ink);border:1px solid var(--line);font:inherit}.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--mint);color:#06151a;font-weight:800;cursor:pointer;margin:5px 5px 0 0}.btn.secondary{background:#1b3049;color:var(--ink);border:1px solid var(--line)}.btn.danger{background:#472b36;color:#ffe0e0}.hidden{display:none!important}.status{min-height:24px;color:var(--muted);white-space:pre-wrap}.code{font:700 24px ui-monospace,monospace;letter-spacing:.08em;overflow-wrap:anywhere;color:var(--mint)}.device{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.footer{margin-top:40px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:13px}code{overflow-wrap:anywhere;color:#d8f7ed}
+</style>
+</head>
+<body>
+<header><nav class="wrap"><a class="brand" href="learning.html">DENISKA</a><a href="learning.html">← Learning Hub</a></nav></header>
+<main class="wrap">
+<div class="eyebrow">Device setup · ESP32-S3</div>
+<h1>Set up your Deniska assistant</h1>
+<p class="muted">Pair your ESP32-S3 with your Deniska student account. Wi-Fi details are sent directly to the board over an encrypted, bonded Bluetooth connection. The website never displays the long-lived device credential.</p>
+<section class="panel" id="authPanel">
+<h2>Sign in or create your account</h2>
+<p class="muted">Use your existing Deniska student account. If you are new, create an account with an email address and a strong password. Do not share your password or pairing code.</p>
+<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="254" required></div>
+<div class="field"><label for="password">Password (at least 12 characters for a new account)</label><input id="password" type="password" autocomplete="current-password" minlength="1" maxlength="128" required></div>
+<div class="field hidden" id="nameField"><label for="displayName">Display name</label><input id="displayName" maxlength="60" autocomplete="nickname"></div>
+<button class="btn" id="loginBtn">Sign in</button><button class="btn secondary" id="registerBtn">Create account</button>
+<p class="status" id="authStatus" role="status" aria-live="polite"></p>
+</section>
+<section class="panel hidden" id="devicePanel">
+<div class="eyebrow">Your account</div><h2 id="welcome">Your Deniska device</h2>
+<p class="muted">Link a nearby ESP32-S3 to your account over encrypted Bluetooth. If you already entered Wi-Fi details on the Deniska setup page, leave the Wi-Fi fields empty here.</p>
+<div class="field"><label for="wifiSsid">Wi-Fi network name (SSID) — optional if already configured</label><input id="wifiSsid" type="text" maxlength="32" autocomplete="off"></div>
+<div class="field"><label for="wifiPassword">Wi-Fi password</label><input id="wifiPassword" type="password" maxlength="63" autocomplete="new-password"></div>
+<button class="btn" id="pairBtn">Find ESP32-S3 with Bluetooth</button>
+<button class="btn secondary" id="refreshBtn">Refresh device status</button>
+<button class="btn secondary" id="logoutBtn">Sign out</button>
+<p class="status" id="deviceStatus" role="status" aria-live="polite"></p>
+<div id="pairingResult" class="hidden">
+<h3>Bluetooth setup</h3>
+<p class="muted" id="pairingMessage">Follow the setup instructions on your ESP32-S3.</p>
+</div>
+<h3>Linked device</h3><div id="deviceList" class="muted">Loading device status…</div>
+</section>
+<section class="panel">
+<h2>ESP32-S3 Bluetooth and Wi-Fi setup</h2>
+<p class="muted">On first boot, the ESP32-S3 advertises as Deniska-S3-SETUP. You can configure Wi-Fi here over encrypted Bluetooth, or use the DENISKA-SETUP Wi-Fi page first. Then choose the nearby device here to link it to your account. Device ID and pairing codes are generated and transferred automatically.</p>
+<p class="notice">Bluetooth setup requires a secure HTTPS website and a browser with Web Bluetooth support (Chrome or another compatible Chromium browser). Keep the ESP32-S3 powered and nearby during setup. Wi-Fi passwords are not sent to the backend or written to browser storage.</p>
+</section>
+<section class="panel">
+<h2>Privacy and safety</h2>
+<p class="muted">This page stores only the signed-in session in a secure, HttpOnly cookie and keeps the short-lived CSRF token in page memory. Raw camera images and audio are not part of device pairing. Sign out on shared computers.</p>
+</section>
+<footer class="footer"><a href="hardware.html">Hardware architecture</a> · Deniska AI Learning Companion</footer>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let csrfToken = "";
+  const BLE_SERVICE_UUID = "6d8f0001-6f2a-4d9b-a4c1-64656e69736b";
+  const BLE_PROVISION_CHARACTERISTIC_UUID = "6d8f0002-6f2a-4d9b-a4c1-64656e69736b";
+  const api = async (path, options = {}) => {
+    const headers = new Headers(options.headers || {});
+    if (options.body) headers.set("Content-Type", "application/json");
+    if (csrfToken && options.method && !["GET", "HEAD"].includes(options.method.toUpperCase())) headers.set("X-CSRF-Token", csrfToken);
+    const response = await fetch("/api/v1" + path, {...options, headers, credentials: "include"});
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.detail || "Request failed (" + response.status + ").");
+    return body;
+  };
+  const showStatus = (id, message) => { $(id).textContent = message; };
+  const showSignedIn = (student) => {
+    $("authPanel").classList.add("hidden");
+    $("devicePanel").classList.remove("hidden");
+    $("welcome").textContent = "Welcome, " + (student.name || "learner");
+    loadDevices();
+  };
+  const loadDevices = async () => {
+    try {
+      const data = await api("/student/devices");
+      const list = $("deviceList");
+      list.replaceChildren();
+      if (!data.devices || !data.devices.length) {
+        list.textContent = "No Deniska device is linked yet.";
+        return;
+      }
+      data.devices.forEach((device) => {
+        const card = document.createElement("div");
+        card.className = "device";
+        const title = document.createElement("strong");
+        title.textContent = device.display_name + " · " + (device.online ? "Online" : device.status === "pending" ? "Waiting for pairing" : "Offline");
+        const details = document.createElement("p");
+        details.className = "muted";
+        details.textContent = "Device: " + (device.device_family === "esp32-s3" ? "ESP32-S3" : device.device_family) + " · Firmware: " + (device.firmware_version || "not reported") + " · Wi-Fi signal: " + (device.wifi_rssi == null ? "not reported" : device.wifi_rssi + " dBm") + " · Last seen: " + (device.last_seen_at || "not connected");
+        const hardware = device.hardware_status || {};
+        const hardwareLine = document.createElement("p");
+        hardwareLine.className = "muted";
+        hardwareLine.textContent = "Mic: " + (hardware.microphone || "unknown") + " · Speaker: " + (hardware.speaker || "unknown") + " · Camera: " + (hardware.camera || "unknown") + " · Audio: " + (hardware.audio_stream || "unknown");
+        const sessionButton = document.createElement("button");
+        sessionButton.className = "btn secondary";
+        sessionButton.textContent = hardware.session_active ? "Stop live session" : "Start live session";
+        sessionButton.disabled = device.device_family !== "esp32-s3" || device.status !== "claimed";
+        sessionButton.addEventListener("click", async () => {
+          sessionButton.disabled = true;
+          try {
+            const nextActive = !Boolean(hardware.session_active);
+            await api("/student/devices/" + encodeURIComponent(device.id) + "/session", {method:"POST", body:JSON.stringify({active:nextActive})});
+            showStatus("deviceStatus", nextActive ? "Live session requested. The ESP32-S3 will start streaming when it receives the command." : "Live session stopped.");
+            await loadDevices();
+          } catch (error) { showStatus("deviceStatus", error.message); sessionButton.disabled = false; }
+        });
+        const pingButton = document.createElement("button");
+        pingButton.className = "btn secondary";
+        pingButton.textContent = "Test two-way connection";
+        pingButton.disabled = device.device_family !== "esp32-s3" || device.status !== "claimed";
+        pingButton.addEventListener("click", async () => {
+          pingButton.disabled = true;
+          showStatus("deviceStatus", "Sending a secure status request to your ESP32-S3…");
+          try {
+            const queued = await api("/student/devices/" + encodeURIComponent(device.id) + "/commands", {
+              method: "POST",
+              body: JSON.stringify({command:"get_status", payload:{}})
+            });
+            const deadline = Date.now() + 25000;
+            while (Date.now() < deadline) {
+              await new Promise(resolve => setTimeout(resolve, 1500));
+              const result = await api("/student/devices/" + encodeURIComponent(device.id) + "/commands/" + encodeURIComponent(queued.command_id));
+              if (result.status === "completed") {
+                const details = result.result || {};
+                showStatus("deviceStatus", "Two-way communication verified. ESP32-S3 replied: firmware " +
+                  (details.firmware_version || "unknown") + ", Wi-Fi " +
+                  (details.wifi_rssi == null ? "unknown" : details.wifi_rssi + " dBm") + ".");
+                await loadDevices();
+                return;
+              }
+              if (result.status === "failed") {
+                showStatus("deviceStatus", "ESP32-S3 received the request but reported an error.");
+                return;
+              }
+              showStatus("deviceStatus", "Waiting for the ESP32-S3 response…");
+            }
+            showStatus("deviceStatus", "No response yet. Check that the ESP32-S3 is powered, online, and paired.");
+          } catch (error) {
+            showStatus("deviceStatus", error.message);
+          } finally {
+            pingButton.disabled = false;
+          }
+        });
+        const revoke = document.createElement("button");
+        revoke.className = "btn danger";
+        revoke.textContent = "Revoke device";
+        revoke.addEventListener("click", async () => {
+          if (!confirm("Revoke this Deniska device? Its saved device token will stop working.")) return;
+          try { await api("/student/devices/" + encodeURIComponent(device.id), {method:"DELETE"}); showStatus("deviceStatus", "Device revoked."); await loadDevices(); }
+          catch (error) { showStatus("deviceStatus", error.message); }
+        });
+        card.append(title, details, hardwareLine, sessionButton, pingButton, revoke);
+        list.append(card);
+      });
+    } catch (error) { showStatus("deviceStatus", error.message); }
+  };
+  const signIn = async () => {
+    showStatus("authStatus", "Signing in…");
+    try {
+      const data = await api("/student/auth/login", {method:"POST", body:JSON.stringify({email:$("email").value.trim(), password:$("password").value})});
+      csrfToken = data.csrf_token;
+      showSignedIn(data.student);
+    } catch (error) { showStatus("authStatus", error.message); }
+  };
+  const register = async () => {
+    showStatus("authStatus", "Creating account…");
+    try {
+      const data = await api("/student/auth/register", {method:"POST", body:JSON.stringify({
+        email:$("email").value.trim(), password:$("password").value,
+        display_name:$("displayName").value.trim(), grade:"Other learner", target:"", subjects:[], hours:2
+      })});
+      csrfToken = data.csrf_token;
+      showSignedIn(data.student);
+    } catch (error) { showStatus("authStatus", error.message); }
+  };
+  $("loginBtn").addEventListener("click", signIn);
+  $("registerBtn").addEventListener("click", () => {
+    if ($("nameField").classList.contains("hidden")) {
+      $("nameField").classList.remove("hidden");
+      $("displayName").required = true;
+      $("password").autocomplete = "new-password";
+      $("registerBtn").textContent = "Create account now";
+      showStatus("authStatus", "Enter a display name, then select Create account now.");
+      return;
+    }
+    register();
+  });
+  $("pairBtn").addEventListener("click", async () => {
+    $("pairingResult").classList.add("hidden");
+    if (!window.isSecureContext || !navigator.bluetooth) {
+      showStatus("deviceStatus", "Bluetooth setup needs a secure HTTPS page and a browser that supports Web Bluetooth. Use the temporary Wi-Fi setup fallback when it is available.");
+      return;
+    }
+    const wifiSsid = $("wifiSsid").value.trim();
+    let device;
+    try {
+      showStatus("deviceStatus", "Choose your nearby Deniska ESP32-S3…");
+      device = await navigator.bluetooth.requestDevice({
+        filters: [{namePrefix: "Deniska-S3-"}],
+        optionalServices: [BLE_SERVICE_UUID]
+      });
+      showStatus("deviceStatus", "Connecting securely to " + (device.name || "Deniska device") + "…");
+      const server = await device.gatt.connect();
+      const service = await server.getPrimaryService(BLE_SERVICE_UUID);
+      const characteristic = await service.getCharacteristic(BLE_PROVISION_CHARACTERISTIC_UUID);
+
+      showStatus("deviceStatus", "Authorizing this device with your Deniska account…");
+      const session = await api("/student/devices/pairing", {
+        method: "POST",
+        body: JSON.stringify({display_name: device.name || "Deniska ESP32-S3", device_family: "esp32-s3"})
+      });
+      const payload = {
+        device_id: session.device_id,
+        pairing_code: session.pairing_code
+      };
+      if (wifiSsid) {
+        payload.ssid = wifiSsid;
+        payload.password = $("wifiPassword").value;
+      }
+      const bytes = new TextEncoder().encode(JSON.stringify(payload));
+      if (bytes.length > 512) throw new Error("The Wi-Fi setup message is too large.");
+      showStatus("deviceStatus", wifiSsid
+        ? "Sending Wi-Fi settings and account authorization over encrypted Bluetooth…"
+        : "Sending account authorization over encrypted Bluetooth…");
+      await characteristic.writeValueWithResponse(bytes);
+      $("pairingResult").classList.remove("hidden");
+      $("pairingMessage").textContent = wifiSsid
+        ? "Wi-Fi settings and account authorization sent. Keep the ESP32-S3 powered on while it joins your router and registers with Deniska."
+        : "Account authorization sent. Keep the ESP32-S3 powered on while it finishes linking to your Deniska account.";
+      $("wifiPassword").value = "";
+      showStatus("deviceStatus", "Provisioning sent. Refresh device status in a moment to check registration.");
+      if (device.gatt.connected) device.gatt.disconnect();
+      await loadDevices();
+    } catch (error) {
+      showStatus("deviceStatus", error && error.message ? error.message : "Bluetooth setup could not be completed.");
+      try { if (device && device.gatt.connected) device.gatt.disconnect(); } catch {}
+    }
+  });
+  $("refreshBtn").addEventListener("click", loadDevices);
+  $("logoutBtn").addEventListener("click", async () => {
+    try { await api("/student/auth/logout", {method:"POST", body:"{}"}); } catch {}
+    csrfToken = "";
+    $("devicePanel").classList.add("hidden"); $("authPanel").classList.remove("hidden");
+    $("pairingResult").classList.add("hidden"); $("password").value = "";
+    showStatus("authStatus", "Signed out.");
+  });
+  api("/student/auth/me").then((data) => {
+    csrfToken = data.csrf_token;
+    showSignedIn(data.student);
+  }).catch(() => {});
+})();
+</script>
+<script src="pwa.js" defer></script></body></html>

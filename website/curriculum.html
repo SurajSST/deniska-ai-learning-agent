@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CDC-linked Grade 11 and 12 curriculum library for Biology, Physics, Chemistry, Nepali and English.">
+<meta name="theme-color" content="#071321">
+<title>CDC Curriculum Library | Deniska</title>
+<link rel="stylesheet" href="learning.css">
+<style>
+.curriculum-hero{padding:42px 0 24px}.curriculum-hero h1{font-size:clamp(32px,5vw,52px);line-height:1.08;margin:8px 0}.curriculum-hero p{max-width:760px}.curriculum-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}.curriculum-filters label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}.curriculum-filters select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}.curriculum-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;margin:18px 0 44px}.curriculum-panel,.curriculum-detail{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}.curriculum-subjects{display:grid;gap:8px;margin-top:12px}.curriculum-subject{width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.curriculum-subject[aria-pressed=true]{border-color:var(--mint);background:#8df0cf12}.curriculum-subject small{display:block;color:var(--muted);margin-top:3px}.curriculum-status{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:12px;color:var(--muted)}.curriculum-chapters{display:grid;gap:9px;margin-top:18px;padding:0;list-style:none}.curriculum-chapters li{padding:13px;border:1px solid var(--line);border-radius:12px;background:#07132155}.curriculum-chapters small{display:block;color:var(--muted);margin-top:4px}.source-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.source-links a{word-break:break-word}.curriculum-note{padding:14px;border-left:3px solid var(--mint);background:#8df0cf0d;border-radius:8px;color:var(--muted);margin-top:18px}.empty-chapters{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);margin-top:16px}@media(max-width:760px){.curriculum-layout{grid-template-columns:1fr}.curriculum-filters{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar"><nav class="wrap nav"><a class="brand" href="learning.html">DENISKA<b>.</b> LEARNING</a><div class="navlinks"><a href="learning.html">Learning Hub</a><a href="curriculum.html" aria-current="page">Curriculum</a><a href="ai-agents.html">AI Tutor</a><a href="student-space.html">My Study</a></div><a class="btn" href="student-space.html">Student Space</a></nav></header>
+<main class="wrap">
+<section class="curriculum-hero"><div class="eyebrow">Nepal · Curriculum Development Centre</div><h1>Curriculum Library</h1><p class="lead">Browse in the exact order: <strong>Grade → Subject → Chapter</strong>. This first release includes Biology, Physics, Chemistry, Nepali and English for Grades 11 and 12. Mathematics is intentionally left out for now.</p>
+<div class="curriculum-filters"><div><label for="grade">Grade</label><select id="grade"><option value="11">Class 11</option><option value="12">Class 12</option></select></div><div><label for="subject">Subject</label><select id="subject"><option value="biology">Biology</option><option value="physics">Physics</option><option value="chemistry">Chemistry</option><option value="nepali">Nepali</option><option value="english">English</option></select></div></div></section>
+<section class="curriculum-layout">
+<aside class="curriculum-panel"><div class="eyebrow">Selected grade · <span id="grade-label">Class 11</span></div><h2>Subjects</h2><div id="subject-list" class="curriculum-subjects"></div></aside>
+<article class="curriculum-detail" aria-live="polite"><div class="eyebrow">Curriculum path</div><h2 id="book-title">Class 11 Biology</h2><p id="book-description" class="muted"></p><div class="curriculum-status" id="book-status">Curriculum unit sequence awaiting source verification</div><h3 style="margin-top:24px">Curriculum units</h3><ol id="chapter-list" class="curriculum-chapters"></ol><div id="chapter-empty" class="empty-chapters">The official textbook contents for this subject and edition have not yet been checked. Deniska will not invent chapter names or show an unverified textbook chapter order.</div><div class="source-links"><a id="cdc-book-link" href="https://moecdc.gov.np/" target="_blank" rel="noopener noreferrer">Open CDC source ↗</a><a id="cdc-library-link" href="https://lib.moecdc.gov.np/catalog/opac_css/index.php" target="_blank" rel="noopener noreferrer">CDC Library catalogue ↗</a></div><div class="curriculum-note">Source rule: official CDC material is the authority. A curriculum outline is not automatically the same thing as the textbook's chapter order. Each book edition must be checked separately before its chapters or learning content are marked verified.</div></article>
+</section>
+<section id="biology-full-content" class="curriculum-detail" hidden style="margin:0 0 44px">
+  <div class="eyebrow">Structured curriculum content · CDC 2076</div>
+  <h2>Biology curriculum details</h2>
+  <p class="muted">Chapter topics, learning outcomes, practical work, project suggestions, teaching approaches and assessment, organized from the supplied CDC curriculum. Text is paraphrased, not copied verbatim.</p>
+  <div id="biology-content-sections"></div>
+</section>
+<script>
+(async()=>{
+  const section=document.querySelector("#biology-full-content");
+  const details=document.querySelector("#biology-content-sections");
+  const grade=document.querySelector("#grade");
+  const subject=document.querySelector("#subject");
+  const list=document.querySelector("#chapter-list");
+  const empty=document.querySelector("#chapter-empty");
+  const status=document.querySelector("#book-status");
+  const description=document.querySelector("#book-description");
+  let data;
+  try {
+    const response=await fetch("data/biology-curriculum-2076.json");
+    if(!response.ok) throw new Error("Curriculum data unavailable");
+    data=await response.json();
+  } catch(error) {
+    status.textContent="Biology curriculum data could not be loaded.";
+    return;
+  }
+  function el(tag, text, cls){
+    const node=document.createElement(tag);
+    if(text!==undefined) node.textContent=text;
+    if(cls) node.className=cls;
+    return node;
+  }
+  function renderBiology(){
+    if(subject.value!=="biology"){section.hidden=true;return;}
+    const g=grade.value, content=data.grades_content[g];
+    if(!content){section.hidden=true;return;}
+    section.hidden=false;
+    description.textContent="CDC Secondary Education Curriculum 2076 · Biology · Grade "+g+" · Subject code "+data.subject_codes[g]+" · 5 credit hours · "+data.working_hours+" working hours · "+data.practical_hours+" practical hours.";
+    status.textContent="CDC unit titles and hours checked · paraphrased topic summaries";
+    list.replaceChildren();
+    details.replaceChildren();
+    const groups=[["Part A: Botany",content.part_a_botany],["Part B: Zoology",content.part_b_zoology]];
+    for(const [groupName,chapters] of groups){
+      details.append(el("h3",groupName));
+      for(const chapter of chapters){
+        const item=el("li");
+        const heading=el("strong","Unit "+chapter.chapter+". "+chapter.title+(chapter.hours?" ("+chapter.hours+" hours)":""));
+        item.append(heading);
+        const topics=el("ul");
+        for(const topic of chapter.topics) topics.append(el("li",topic));
+        item.append(topics);
+        list.append(el("li","Unit "+chapter.chapter+". "+chapter.title+" · "+chapter.hours+" hours"));
+        details.append(item);
+        const outcomeHeading=el("h4","Learning outcomes");
+        details.append(outcomeHeading);
+        const outcomes=el("ul");
+        for(const outcome of chapter.outcomes||[]) outcomes.append(el("li",outcome));
+        details.append(outcomes);
+      }
+    }
+    empty.hidden=true;
+    const addGroup=(heading, items)=>{
+      details.append(el("h3",heading));
+      const ul=el("ul");
+      for(const item of items||[]) ul.append(el("li",item));
+      details.append(ul);
+    };
+    addGroup("Practical course · 32 hours",data.practical_course.general_skills);
+    details.append(el("p",data.practical_course.minimum_requirement,"curriculum-note"));
+    for(const gKey of ["grade_11","grade_12"]){
+      const practical=data.practical_course[gKey];
+      details.append(el("h3",gKey==="grade_11"?"Grade 11 practical activities":"Grade 12 practical activities"));
+      for(const [kind,items] of Object.entries(practical)){
+        details.append(el("h4",kind.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase())));
+        const ul=el("ul"); for(const item of items) ul.append(el("li",item)); details.append(ul);
+      }
+    }
+    details.append(el("h3","Learning facilitation"));
+    details.append(el("p",data.learning_facilitation.principle));
+    for(const approach of data.learning_facilitation.approaches){
+      details.append(el("h4",approach.name+" — "+approach.share));
+      const ul=el("ul"); for(const method of approach.methods) ul.append(el("li",method)); details.append(ul);
+    }
+    for(const [kind,items] of Object.entries(data.learning_facilitation.process_skills)){
+      details.append(el("h4",kind==="basic"?"Basic science process skills":"Integrated science process skills"));
+      const ul=el("ul"); for(const item of items) ul.append(el("li",item)); details.append(ul);
+    }
+    details.append(el("h3","Assessment"));
+    details.append(el("p","Total: 100 marks. Internal assessment: 25 marks (practical and project activities 16, trimester examinations 6, classroom participation 3). External written theoretical assessment: 75 marks."));
+    for(const note of data.assessment.notes) details.append(el("p",note));
+    const rubric=el("ul");
+    for(const component of data.assessment.practical_project_rubric) rubric.append(el("li",component.component+": "+component.criteria.join("; ")));
+    details.append(rubric);
+    details.append(el("p",data.notice,"curriculum-note"));
+    const source=el("p","Official source: ");
+    const sourceLink=el("a","CDC Secondary Education Curriculum 2076 — Biology (PDF)");
+    sourceLink.href=data.source_url; sourceLink.target="_blank"; sourceLink.rel="noopener noreferrer";
+    source.append(sourceLink);
+    source.append(document.createTextNode(" · CDC catalogue record"));
+    const catalogueLink=el("a"," (open record)");
+    catalogueLink.href=data.source_catalogue_url; catalogueLink.target="_blank"; catalogueLink.rel="noopener noreferrer";
+    source.append(catalogueLink);
+    details.append(source);
+    details.append(el("p",data.source_verification,"curriculum-note"));
+  }
+  window.__deniskaCurriculumRender=renderBiology;
+  renderBiology();
+})();
+</script>
+</main>
+<footer class="wrap footer">Deniska AI Learning Companion · CDC-linked catalogue. Textbook chapter lists remain unpublished until their official book contents are verified; Biology curriculum units are shown separately.</footer>
+<script>
+(()=>{
+const sources={
+11:{
+biology:{title:"Biology · Class 11",edition:"CDC Secondary Education Curriculum 2076 · Biology · curriculum units verified; textbook edition is separate",url:"https://moecdc.gov.np/storage/gallery/1672125632.pdf",status:"CDC unit sequence verified · textbook chapter order is not claimed"},
+physics:{title:"Physics · Class 11",edition:"Official CDC Physics textbook · edition pending verification",url:"https://moecdc.gov.np/",status:"Official CDC book page identified; chapter list not yet verified"},
+chemistry:{title:"Chemistry · Class 11",edition:"Official CDC Chemistry textbook · edition pending verification",url:"https://moecdc.gov.np/",status:"Official CDC book page identified; chapter list not yet verified"},
+nepali:{title:"Nepali · Class 11",edition:"Official CDC Nepali textbook · edition pending verification",url:"https://lib.moecdc.gov.np/catalog/opac_css/index.php",status:"CDC catalogue and current edition need item-level confirmation; chapter list not yet verified"},
+english:{title:"English · Class 11",edition:"Official CDC English textbook · edition pending verification",url:"https://lib.moecdc.gov.np/catalog/opac_css/index.php",status:"CDC library record identified; current edition and chapter list need checking"}
+},
+12:{
+biology:{title:"Biology · Class 12",edition:"CDC Secondary Education Curriculum 2076 · Biology · curriculum units verified; textbook edition is separate",url:"https://moecdc.gov.np/storage/gallery/1672125632.pdf",status:"Official CDC curriculum units verified · textbook chapter order is not claimed"},
+physics:{title:"Physics · Class 12",edition:"Official CDC Physics textbook · edition pending verification",url:"https://moecdc.gov.np/",status:"Official CDC book page identified; chapter list not yet verified"},
+chemistry:{title:"Chemistry · Class 12",edition:"Official CDC Chemistry textbook · edition pending verification",url:"https://moecdc.gov.np/",status:"Official CDC book page identified; chapter list not yet verified"},
+nepali:{title:"Nepali · Class 12",edition:"Official CDC Nepali textbook · edition pending verification",url:"https://lib.moecdc.gov.np/catalog/opac_css/index.php",status:"CDC library record identified; current edition and chapter list need checking"},
+english:{title:"English · Class 12",edition:"Official CDC English textbook · edition pending verification",url:"https://lib.moecdc.gov.np/catalog/opac_css/index.php",status:"CDC library record identified; chapter list not yet verified"}
+}};
+const names=[["biology","Biology","जीव विज्ञान"],["physics","Physics","भौतिक विज्ञान"],["chemistry","Chemistry","रसायन विज्ञान"],["nepali","Nepali","नेपाली"],["english","English","अङ्ग्रेजी"]];
+const grade=document.querySelector("#grade"),subject=document.querySelector("#subject"),list=document.querySelector("#subject-list");
+function render(){
+const g=grade.value,s=subject.value,item=sources[g][s];
+document.querySelector("#grade-label").textContent="Class "+g;
+document.querySelector("#book-title").textContent=item.title;
+document.querySelector("#book-description").textContent=item.edition;
+document.querySelector("#book-status").textContent=item.status;
+document.querySelector("#cdc-book-link").href=item.url;
+document.querySelector("#cdc-library-link").href="https://lib.moecdc.gov.np/catalog/opac_css/index.php";
+document.querySelector("#chapter-list").replaceChildren();
+document.querySelector("#chapter-empty").hidden=false;
+list.replaceChildren(...names.map(([key,label,local])=>{
+const button=document.createElement("button");button.type="button";button.className="curriculum-subject";button.setAttribute("aria-pressed",String(key===s));
+button.textContent=label;const small=document.createElement("small");small.textContent=local;button.append(small);
+button.addEventListener("click",()=>{subject.value=key;render()});return button;
+}));
+window.__deniskaCurriculumRender?.();
+}
+grade.addEventListener("change",render);subject.addEventListener("change",render);
+const params=new URLSearchParams(location.search);if(["11","12"].includes(params.get("grade")))grade.value=params.get("grade");if(names.some(x=>x[0]===params.get("subject")))subject.value=params.get("subject");render();
+})();
+</script>
+
+
+
+<script src="pwa.js" defer></script>
+</body></html>

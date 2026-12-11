@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deniska Admin Console</title>
+  <link rel="stylesheet" href="/admin-assets/admin.css">
+  <script src="/admin-assets/admin.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">DENISKA LEARNING COMPANION</p>
+      <h1>Private setup console</h1>
+      <p class="intro">Manage the learning assistant configuration. This console is for the administrator.</p>
+    </header>
+    <section id="login-panel" class="panel">
+      <h2>Administrator sign in</h2>
+      <form id="login-form">
+        <label>Username<input name="username" autocomplete="username" required maxlength="120"></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="1024"></label>
+        <button type="submit">Sign in</button>
+      </form>
+    </section>
+    <section id="settings-panel" class="panel" hidden>
+      <div class="section-heading">
+        <div>
+          <h2>AI tutor settings</h2>
+          <p>API keys stay in the server environment and are never stored in this form or shown in the browser.</p>
+        </div>
+        <button id="logout-button" class="secondary" type="button">Sign out</button>
+      </div>
+      <form id="settings-form">
+        <label>Provider
+          <select name="provider">
+            <option value="disabled">Not connected</option>
+            <option value="gemini" selected>Google Gemini (preferred)</option>
+            <option value="openai">OpenAI-compatible cloud API</option>
+            <option value="local">Local Ollama model</option>
+          </select>
+        </label>
+        <label>Model name<input name="model" maxlength="120" placeholder="e.g. gpt-4o-mini or llama3.2"></label>
+        <label>Custom API base URL (optional)<input name="base_url" type="url" maxlength="500" placeholder="Leave blank to use the provider default"></label>
+        <p class="hint">Gemini uses Google's OpenAI-compatible endpoint by default. Cloud provider custom endpoints must use HTTPS. Local Ollama endpoints are restricted to localhost or a loopback IP. Default Ollama endpoint: http://127.0.0.1:11434/v1.</p>
+        <label>Response language
+          <select name="language">
+            <option value="mixed">Mixed Nepali-English</option>
+            <option value="en">English</option>
+            <option value="ne">Nepali</option>
+          </select>
+        </label>
+        <label>Voice name<input name="voice" maxlength="80" placeholder="Optional; voice is not connected yet"></label>
+        <label>Context limit (tokens)<input name="context_limit" type="number" min="256" max="32000" step="1" required></label>
+        <label>Learning assistant instructions<textarea name="system_prompt" rows="10" maxlength="12000" required></textarea></label>
+        <button type="submit">Save settings</button>
+      </form>
+    </section>
+    <section id="device-panel" class="panel" hidden>
+      <h2>Raspberry Pi device status</h2>
+      <p>Authenticated runtime reports from the Pi. Planned hardware is not treated as physically verified.</p>
+      <ul id="device-list"><li>No Raspberry Pi heartbeat received.</li></ul>
+    </section>
+    <section id="audit-panel" class="panel" hidden>
+      <h2>Recent activity</h2>
+      <ul id="audit-list"></ul>
+    </section>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <footer>Local development console · No public registration</footer>
+  </main>
+</body>
+</html>

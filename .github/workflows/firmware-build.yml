@@ -1,0 +1,96 @@
+name: Firmware build
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - "firmware/**"
+      - ".github/workflows/firmware-build.yml"
+      - "scripts/generate_startup_greeting.py"
+  pull_request:
+    branches: [development]
+    paths:
+      - "firmware/**"
+      - ".github/workflows/firmware-build.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  platformio-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out development
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PlatformIO
+        run: python -m pip install --upgrade platformio
+
+      - name: Prepare local-only compile configuration
+        shell: bash
+        run: |
+          cp firmware/esp32-s3/include/secrets.example.h firmware/esp32-s3/include/secrets.h
+          cp firmware/esp32-s3/include/hardware_config.example.h firmware/esp32-s3/include/hardware_config.h
+          cat > firmware/esp32-cam/include/camera_pins.local.h <<'EOF'
+          #pragma once
+          // CI compile-only pin map: common AI-Thinker ESP32-CAM / OV2640 layout.
+          // This is not copied into the user's local hardware configuration.
+          #define DENISKA_CAM_PIN_PWDN 32
+          #define DENISKA_CAM_PIN_RESET -1
+          #define DENISKA_CAM_PIN_XCLK 0
+          #define DENISKA_CAM_PIN_SIOD 26
+          #define DENISKA_CAM_PIN_SIOC 27
+          #define DENISKA_CAM_PIN_D0 5
+          #define DENISKA_CAM_PIN_D1 18
+          #define DENISKA_CAM_PIN_D2 19
+          #define DENISKA_CAM_PIN_D3 21
+          #define DENISKA_CAM_PIN_D4 36
+          #define DENISKA_CAM_PIN_D5 39
+          #define DENISKA_CAM_PIN_D6 34
+          #define DENISKA_CAM_PIN_D7 35
+          #define DENISKA_CAM_PIN_VSYNC 25
+          #define DENISKA_CAM_PIN_HREF 23
+          #define DENISKA_CAM_PIN_PCLK 22
+          EOF
+
+      - name: Install offline speech synthesis tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng ffmpeg
+
+      - name: Generate bilingual English and Nepali startup audio
+        run: |
+          python scripts/generate_startup_greeting.py --output firmware/esp32-s3/src/startup_greeting_data.h
+
+      - name: Commit generated startup audio for local builds
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add firmware/esp32-s3/src/startup_greeting_data.h
+          if ! git diff --cached --quiet; then
+            git commit -m "Generate bilingual Deniska startup greeting audio"
+            git push origin HEAD:development
+          fi
+
+      - name: Build ESP32-S3 main controller
+        run: pio run -d firmware/esp32-s3 -e deniska_s3
+
+      - name: Build ESP32-CAM camera controller
+        run: pio run -d firmware/esp32-cam -e deniska_cam
+
+      - name: Upload flashable firmware binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: deniska-firmware-${{ github.sha }}
+          path: |
+            firmware/esp32-s3/.pio/build/deniska_s3/*.bin
+            firmware/esp32-cam/.pio/build/deniska_cam/*.bin
+          if-no-files-found: error
+          retention-days: 7

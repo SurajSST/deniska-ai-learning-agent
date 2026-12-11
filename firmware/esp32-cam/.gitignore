@@ -1,0 +1,4 @@
+secrets.h
+camera_pins.local.h
+.pio/
+.vscode/

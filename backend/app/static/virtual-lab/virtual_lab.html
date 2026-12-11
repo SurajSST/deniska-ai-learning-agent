@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2a">
+  <title>Deniska Virtual Laboratory</title>
+  <link rel="stylesheet" href="/virtual-lab-assets/virtual_lab.css">
+  <script src="/virtual-lab-assets/virtual_lab.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">DENISKA <span>LAB</span></a>
+    <div class="top-meta"><span class="live-dot"></span> INTERACTIVE PRACTICALS <span class="grade-tag">NEB · GRADE 11–12</span></div>
+  </header>
+  <main class="app-shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">LEARN BY DOING</p>
+        <h1>Your virtual<br><em>science laboratory.</em></h1>
+        <p class="hero-copy">Choose a practical, explore the apparatus, run a simulation and understand your results. Every experiment here is a virtual learning model—not a substitute for supervised laboratory work.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="flask"><span></span></div><div class="hero-spark s1">✦</div><div class="hero-spark s2">✧</div></div>
+    </section>
+
+    <section class="filters" aria-label="Practical filters">
+      <div class="filter-group" id="subject-filters">
+        <button class="filter active" data-subject="all">All practicals</button>
+        <button class="filter" data-subject="Chemistry">Chemistry</button>
+        <button class="filter" data-subject="Physics">Physics</button>
+        <button class="filter" data-subject="Biology">Biology</button>
+      </div>
+      <div class="filter-group grade-filters">
+        <button class="filter active" data-grade="all">Grade 11 + 12</button>
+        <button class="filter" data-grade="11">Grade 11</button>
+        <button class="filter" data-grade="12">Grade 12</button>
+      </div>
+    </section>
+
+    <section class="catalog-section">
+      <div class="section-head"><div><p class="eyebrow">PRACTICAL LIBRARY</p><h2>Choose your experiment</h2></div><span id="result-count" class="count"></span></div>
+      <div id="experiment-grid" class="experiment-grid"></div>
+    </section>
+
+    <section id="lab" class="lab-section" hidden>
+      <div class="lab-heading">
+        <div><button id="back-to-library" class="back-button">← Practical library</button><p class="eyebrow" id="lab-kicker">VIRTUAL LAB / CHEMISTRY</p><h2 id="lab-title">Experiment title</h2><p id="lab-objective" class="lab-objective"></p></div>
+        <div class="lab-status"><span class="live-dot"></span> SIMULATION MODE</div>
+      </div>
+      <div class="lab-layout">
+        <section class="scene-card">
+          <div class="scene-toolbar"><span>WORKBENCH <small>· INTERACTIVE SCENE</small></span><span id="scene-stage">SETUP</span></div>
+          <div id="scene" class="scene" aria-live="polite"></div>
+          <div class="scene-caption" id="scene-caption">Choose an action to begin.</div>
+          <div id="workbench-tools" class="workbench-tools"></div>
+          <div class="action-row" id="action-row"></div>
+        </section>
+        <aside class="control-column">
+          <section class="control-card">
+            <p class="eyebrow">YOUR TASK</p><h3 id="task-title">Set up the apparatus</h3>
+            <p id="task-copy" class="task-copy"></p>
+            <div class="progress-track"><span id="progress-bar"></span></div>
+            <p id="progress-label" class="progress-label">0 of 3 steps complete</p>
+          </section>
+          <section class="control-card">
+            <p class="eyebrow">OBSERVATIONS</p>
+            <div id="observations" class="observations"><p class="muted">Your observations will appear here as you work.</p></div>
+          </section>
+          <section class="control-card result-card" id="result-card" hidden>
+            <p class="eyebrow">SIMULATION RESULT</p><h3 id="result-title"></h3><p id="result-copy"></p><div id="result-data"></div>
+            <button id="restart-button" class="primary-button">↻ Try again</button>
+          </section>
+        </aside>
+      </div>
+      <div class="lab-footer"><span>⚗ Virtual-only environment · No real chemicals or equipment are used.</span><button id="reset-button" class="text-button">Reset experiment</button></div>
+    </section>
+    <footer class="footer"><span>DENISKA LAB · Built for curious minds</span><span>Curriculum-aligned starter library · More practicals can be added</span></footer>
+  </main>
+</body>
+</html>

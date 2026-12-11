@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Browse published and verified Nepal CDC Grade 11–12 curriculum and study lessons.">
+<title>Curriculum Explorer | Deniska Learning</title>
+<style>
+:root{color-scheme:dark;--bg:#07111e;--panel:#122238;--ink:#f3f7ff;--muted:#b6c4d8;--mint:#8df0cf;--line:#ffffff20}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#23476b 0,transparent 36%),var(--bg);color:var(--ink);font:15px/1.7 system-ui,sans-serif}
+.wrap{width:min(1120px,calc(100% - 32px));margin:auto}header{position:sticky;top:0;background:#07111eeb;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);z-index:5}
+nav{height:64px;display:flex;align-items:center;justify-content:space-between}a{color:var(--mint)}.brand{font-weight:800;color:var(--ink);text-decoration:none}
+.hero{padding:42px 0 24px}.tag{color:var(--mint);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-.05em;margin:9px 0}.muted{color:var(--muted)}
+.panel,.card{background:linear-gradient(145deg,#172940,#0e1a2b);border:1px solid var(--line);border-radius:16px;padding:18px}
+.auth{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:700px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+input,select,button{font:inherit}input,select{width:100%;padding:11px;border-radius:9px;background:#081626;color:var(--ink);border:1px solid var(--line)}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--mint);color:#06151a;font-weight:800;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.layout{display:grid;grid-template-columns:300px 1fr;gap:14px;margin:16px 0 36px}
+.list{display:grid;gap:7px;max-height:65vh;overflow:auto}.node{width:100%;text-align:left;background:#0b1b2e;color:var(--ink);border:1px solid var(--line);padding:10px;border-radius:9px}.node.active,.node:hover{border-color:var(--mint)}
+.node small{display:block;color:var(--muted);font-size:11px}.lesson h2{font-size:25px;margin:4px 0 10px}.lesson h3{font-size:17px;margin:20px 0 6px}.lesson p{white-space:pre-wrap}
+.status{padding:11px 13px;border-radius:10px;background:#0b1b2b;border-left:3px solid var(--mint);color:var(--muted);margin:12px 0}.error{border-color:#ff9e9e}.source{border-top:1px solid var(--line);padding-top:12px;margin-top:18px;font-size:12px;color:var(--muted)}
+.hidden{display:none!important}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{width:auto}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:11px;color:var(--muted)}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.list{max-height:40vh}}@media(max-width:520px){.auth,.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><nav class="wrap"><a class="brand" href="learning.html">DENISKA. LEARNING</a><a href="learning.html">← Learning Hub</a></nav></header>
+<main class="wrap">
+<section class="hero"><div class="tag">+2 Science · Grade 11 + Grade 12</div><h1>Choose a subject.<br><span style="color:var(--mint)">Learn chapter by chapter.</span></h1><p class="muted">This explorer is limited to +2 Science subjects in Grades 11 and 12. It displays only official curriculum sources and lesson passages that have completed ingestion and reviewer verification. Unverified draft material is never presented as official syllabus content.</p></section>
+<section class="panel" id="authPanel"><div class="tag">Student account</div><h2>Sign in to your Study Space</h2><p class="muted">Your student session is used to load the published curriculum and your protected learning tools.</p>
+<form id="loginForm" class="auth"><div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required maxlength="254"></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required maxlength="128"></div><div><button type="submit">Sign in and open courses</button></div></form>
+<p class="muted">New student? Use <a href="student-space.html">My Study Space</a> to access the account workflow.</p></section>
+<div id="notice" class="status" role="status" aria-live="polite">Loading the published +2 Science subject catalogue…</div>
+<section id="workspace" class="hidden">
+<div class="row"><span class="pill" id="studentName">Student</span><button type="button" id="reloadButton">Refresh catalogue</button><button type="button" id="logoutButton">Sign out</button></div>
+<div class="controls">
+<div class="field"><label for="grade">Grade</label><select id="grade"><option value="">All grades</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></div>
+<div class="field"><label for="subject">Subject</label><select id="subject"><option value="">Select a published subject</option></select></div>
+<div class="field"><label for="search">Search verified content</label><input id="search" placeholder="Search a term or concept"></div>
+</div>
+<div class="layout"><aside class="panel"><div class="tag">Published chapters & topics</div><h3 id="listTitle">Choose a subject</h3><div id="nodeList" class="list"></div></aside>
+<article class="panel lesson" id="lesson"><div class="tag">Your lesson</div><h2>Select a chapter or topic</h2><p class="muted">Choose a published item from the navigator. Source passages and page references will appear here.</p></article></div>
+<section class="panel hidden" id="searchResults"><div class="tag">Verified search results</div><div id="resultList"></div></section>
+</section>
+</main>
+<script>
+(() => {
+  const api = document.querySelector('meta[name="deniska-api-base"]')?.content?.replace(/\/$/, '') || window.location.origin;
+  const $ = (id) => document.getElementById(id);
+  let csrfToken = '';
+  let nodes = [];
+  let subjects = [];
+  let activeNode = '';
+  const notice = (message, error=false) => { $('notice').textContent=message; $('notice').classList.toggle('error',error); };
+  async function request(path, options={}) {
+    const headers = new Headers(options.headers || {});
+    if (options.body) headers.set('Content-Type','application/json');
+    if (csrfToken && options.method && options.method !== 'GET') headers.set('X-CSRF-Token',csrfToken);
+    const response = await fetch(api + '/api/v1' + path, {...options, headers, credentials:'include'});
+    const data = response.status === 204 ? null : await response.json().catch(()=>({detail:'The server returned an unreadable response.'}));
+    if (!response.ok) throw new Error(data?.detail || 'Request failed ('+response.status+').');
+    return data;
+  }
+  function renderSubjects() {
+    const grade = $('grade').value;
+    const filtered = subjects.filter(item => !grade || String(item.grade_level)===grade);
+    $('subject').replaceChildren(new Option('Select a published subject',''));
+    filtered.forEach(item => $('subject').add(new Option((item.grade_level ? 'Grade '+item.grade_level+' · ' : '')+item.title, item.subject_code || item.id)));
+    $('listTitle').textContent = filtered.length ? 'Select a subject' : 'No published +2 Science subjects';
+  }
+  function renderNodes() {
+    const subjectCode = $('subject').value;
+    const selected = nodes.filter(item => !subjectCode || item.subject_code===subjectCode || item.id===subjectCode);
+    $('nodeList').replaceChildren();
+    selected.forEach(item => {
+      const button=document.createElement('button'); button.type='button'; button.className='node'+(item.id===activeNode?' active':'');
+      button.append(document.createTextNode(item.title));
+      const small=document.createElement('small'); small.textContent=[item.node_type, item.grade_level ? 'Grade '+item.grade_level : '', item.page_start ? 'p. '+item.page_start : ''].filter(Boolean).join(' · ');
+      button.append(small); button.addEventListener('click',()=>openNode(item.id)); $('nodeList').append(button);
+    });
+    if (!selected.length) $('nodeList').textContent='No verified chapter or topic has been published for this selection yet.';
+  }
+  async function loadCatalog() {
+    const grade = $('grade').value;
+    const params = new URLSearchParams(); if (grade) params.set('grade_level',grade);
+    const [subjectData,catalogData]=await Promise.all([
+      request('/curriculum/subjects'),
+      request('/curriculum/catalog'+(params.size?'?'+params.toString():''))
+    ]);
+    subjects=subjectData.subjects || []; nodes=catalogData.nodes || [];
+    renderSubjects(); renderNodes();
+    if (!subjects.length || !nodes.length) notice('Your account is connected. The complete official +2 Science course material has not yet been ingested, teacher-reviewed and published. The catalogue will populate automatically as verified subjects and lessons are released.');
+    else notice('Loaded '+subjects.length+' published subjects and '+nodes.length+' verified curriculum items.');
+  }
+  async function openNode(id) {
+    activeNode=id; renderNodes(); $('lesson').textContent='Loading verified lesson…';
+    try {
+      const item=await request('/curriculum/nodes/'+encodeURIComponent(id));
+      const root=document.createElement('div');
+      const tag=document.createElement('div');tag.className='tag';tag.textContent='Grade '+(item.grade_level||'11–12')+' · '+item.node_type;root.append(tag);
+      const h=document.createElement('h2');h.textContent=item.title;root.append(h);
+      if(item.learning_outcome){const h3=document.createElement('h3');h3.textContent='Learning outcome';root.append(h3);const p=document.createElement('p');p.textContent=item.learning_outcome;root.append(p);}
+      if(item.explanation){const h3=document.createElement('h3');h3.textContent='Lesson explanation';root.append(h3);const p=document.createElement('p');p.textContent=item.explanation;root.append(p);}
+      (item.passages||[]).forEach(passage=>{const h3=document.createElement('h3');h3.textContent=passage.section||'Official source passage';root.append(h3);const p=document.createElement('p');p.textContent=passage.text;root.append(p);const small=document.createElement('small');small.className='muted';small.textContent='CDC source pages '+passage.page_start+'–'+passage.page_end;root.append(small);});
+      const source=document.createElement('div');source.className='source';source.textContent=item.source.title+' · '+item.source.version+' · '+item.source.issuer+' ';
+      const link=document.createElement('a');link.href=item.source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open official source';source.append(link);root.append(source);
+      $('lesson').replaceChildren(root);
+    } catch(error){$('lesson').textContent=error.message;}
+  }
+  $('loginForm').addEventListener('submit',async event=>{
+    event.preventDefault();notice('Signing in…');
+    try{const data=await request('/student/auth/login',{method:'POST',body:JSON.stringify({email:$('email').value,password:$('password').value})});
+      csrfToken=data.csrf_token;$('studentName').textContent=data.student?.name||'Student';$('authPanel').classList.add('hidden');$('workspace').classList.remove('hidden');await loadCatalog();
+    }catch(error){notice(error.message,true);}
+  });
+  $('grade').addEventListener('change',async()=>{try{await loadCatalog();}catch(error){notice(error.message,true);}});
+  $('subject').addEventListener('change',()=>{activeNode='';renderNodes();$('lesson').textContent='Select a chapter or topic to begin.';});
+  $('reloadButton').addEventListener('click',()=>loadCatalog().catch(error=>notice(error.message,true)));
+  $('logoutButton').addEventListener('click',async()=>{try{await request('/student/auth/logout',{method:'POST'});}catch(_){}csrfToken='';$('workspace').classList.add('hidden');$('authPanel').classList.remove('hidden');notice('You have signed out.');});
+  $('search').addEventListener('keydown',async event=>{if(event.key!=='Enter')return;const query=$('search').value.trim();if(query.length<2){notice('Enter at least two characters to search.');return;}try{const params=new URLSearchParams({query,limit:'10'});const data=await request('/curriculum/search?'+params);$('searchResults').classList.remove('hidden');$('resultList').textContent='';(data.results||[]).forEach(item=>{const card=document.createElement('article');card.className='card';const title=document.createElement('h3');title.textContent=item.term||item.topic||'Verified source passage';card.append(title);const body=document.createElement('p');body.textContent=item.definition||item.text||'A verified curriculum match.';card.append(body);const citation=item.citation||{};const meta=document.createElement('small');meta.className='muted';meta.textContent=[citation.title||'CDC source',citation.version,citation.page_start?'pages '+citation.page_start+'–'+(citation.page_end||citation.page_start):''].filter(Boolean).join(' · ');card.append(meta);if(citation.url){const link=document.createElement('a');link.href=citation.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open cited source';card.append(link);}$('resultList').append(card);});if(!data.results?.length)$('resultList').textContent='No verified matches found for this search.';}catch(error){notice(error.message,true);}});
+  async function restore(){try{const me=await request('/student/auth/me');csrfToken=me.csrf_token;$('studentName').textContent=me.student?.name||'Student';$('authPanel').classList.add('hidden');$('workspace').classList.remove('hidden');await loadCatalog();}catch(_){notice('Sign in to browse published CDC curriculum.');}}
+  restore();
+})();
+</script>
+</body></html>

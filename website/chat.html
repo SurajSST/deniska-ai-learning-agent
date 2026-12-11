@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f3ec">
+<meta name="description" content="Deniska AI unified student chat board for Grade 11–12 Science learners in Nepal.">
+<title>Deniska AI Chat Board</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f5f3ec;--panel:#fffefa;--ink:#29383a;--muted:#687875;--green:#477d70;--line:#dce4dd;--soft:#edf2ed}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#e7e3f1,transparent 35%),var(--bg);color:var(--ink);font:15px/1.6 'DM Sans',sans-serif}
+a{color:var(--green);text-decoration:none}.wrap{width:min(1180px,calc(100% - 28px));margin:auto}
+header{height:66px;position:sticky;top:0;z-index:5;background:#f7f5eeeF;backdrop-filter:blur(15px);border-bottom:1px solid var(--line)}
+nav{height:100%;display:flex;align-items:center;justify-content:space-between}.brand{font:800 19px Manrope;color:var(--ink)}.brand span{color:var(--green)}
+.layout{display:grid;grid-template-columns:285px minmax(0,1fr);gap:16px;padding:22px 0 35px;min-height:calc(100vh - 66px)}
+.panel,.chat{background:#fffefa;border:1px solid var(--line);border-radius:19px;box-shadow:0 8px 28px #586b5d0a}
+.panel{padding:18px;height:max-content}.eyebrow,.tag{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--green);font-weight:800}
+h1{font:800 clamp(28px,4vw,42px)/1.08 Manrope;letter-spacing:-.05em;margin:8px 0}.muted,.status{color:var(--muted)}.muted{font-size:13px}
+.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#fbfcf8;border:1px solid #d5dfd8;border-radius:11px;padding:11px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#80a996;box-shadow:0 0 0 3px #80a99620}
+button{font:700 13px 'DM Sans';cursor:pointer;border:0;border-radius:11px;padding:11px 14px;background:#8db7a5;color:#203a35}
+button.secondary{background:#edf2ed;color:#40534c;border:1px solid var(--line)}button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.status{font-size:12px;min-height:20px}.hidden{display:none!important}
+.chat{display:flex;flex-direction:column;min-height:690px;overflow:hidden}.chat-head{padding:19px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chat-head h2{font:800 19px Manrope;margin:0}.online{font-size:11px;color:var(--green);background:#e8f1eb;padding:6px 10px;border-radius:99px}
+.messages{padding:22px;display:flex;flex-direction:column;gap:15px;flex:1;overflow:auto;max-height:calc(100vh - 280px);min-height:400px}
+.message{max-width:min(780px,92%);padding:13px 16px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.user{align-self:flex-end;background:#e4eee7;border:1px solid #cbdccf}.message.assistant{align-self:flex-start;background:#f4f5f0;border:1px solid #e2e7df}
+.message small{display:block;color:#77847e;font-size:10px;margin-bottom:5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.composer{border-top:1px solid var(--line);padding:16px 18px;background:#fffefa}
+.composer textarea{min-height:62px;max-height:170px;resize:vertical}.composer-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
+.composer-row small{font-size:11px;color:var(--muted)}.right{display:flex;gap:8px;align-items:center}
+.device-card{margin-top:15px;padding:13px;border-radius:13px;background:#f3f5ef;border:1px solid var(--line)}.device-card strong{font:700 13px Manrope}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.panel{order:2}.chat{min-height:72vh}.messages{max-height:none;min-height:45vh}.chat-head{padding:15px}}
+</style>
+<script src="language.js" defer></script>
+</head>
+<body>
+<header><nav class="wrap"><a class="brand" href="learning.html">DENISKA<span>.</span> AI</a><div><a href="learning.html">Learning Hub</a> · <a href="student-space.html">Student Space</a> · <a href="devices.html">Devices</a></div></nav></header>
+<main class="wrap layout">
+<aside class="panel">
+<div class="eyebrow">Your learning companion</div><h1>AI Chat Board</h1>
+<p class="muted">One shared Deniska AI service for this PC chat and the ESP32-S3 voice device.</p>
+<div id="authBox">
+<div class="tag">STUDENT SIGN IN</div>
+<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="you@example.com"></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" maxlength="128"></div>
+<div class="actions"><button id="login">Sign in</button><a class="muted" href="student-space.html" style="align-self:center;font-size:12px">Create account</a></div>
+<p id="authStatus" class="status" aria-live="polite">Sign in to use your private learning chat.</p>
+</div>
+<div id="accountBox" class="hidden">
+<div class="tag">SIGNED IN</div><p id="studentLabel"></p><div class="actions"><button class="secondary" id="logout">Sign out</button><button class="secondary" id="newChat">New chat</button></div>
+</div>
+<div class="field"><label for="agent">Assistant mode</label><select id="agent"><option value="tutor">Personal AI Tutor</option><option value="manager">Central AI Manager</option><option value="homework">Homework Checker</option><option value="revision">Memory & Revision</option><option value="entrance">IOE / MEC Entrance Coach</option><option value="voice">Voice Conversation Agent</option></select></div>
+<div class="field"><label for="grade">Grade</label><select id="grade"><option>Grade 11 Science</option><option>Grade 12 Science</option></select></div>
+<div class="field"><label for="subject">Subject (optional)</label><select id="subject"><option value="">Not specified</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Mathematics</option><option>Computer Science</option><option>English</option><option>Nepali</option></select></div>
+<div class="device-card"><strong>ESP32-S3 Voice Device</strong><p class="muted" id="deviceStatus">Checking paired device and live voice availability…</p><div class="actions"><button id="voiceStart" type="button" disabled>Start voice</button><button id="voiceStop" class="secondary" type="button" disabled>Stop voice</button></div><p class="status" id="voiceStatus" aria-live="polite">Sign in to check your paired device.</p><a href="devices.html">Open device management →</a></div>
+<p class="status">Chat messages stay in this browser tab only; this page does not save raw audio or create a server-side chat archive.</p>
+</aside>
+<section class="chat" aria-label="AI conversation">
+<div class="chat-head"><div><div class="tag">DENISKA AI · SHARED CONVERSATION ENGINE</div><h2>Ask anything about your learning</h2></div><span class="online" id="connection">Checking service…</span></div>
+<div class="messages" id="messages" aria-live="polite"><div class="message assistant"><small>Deniska AI</small>Namaste! I’m your Deniska learning companion. Sign in, then ask a question in English or Nepali.</div></div>
+<form class="composer" id="composer"><textarea id="prompt" maxlength="5000" placeholder="Write your question… (Enter to send, Shift+Enter for a new line)" required></textarea><div class="composer-row"><small>Grade 11–12 Science · Nepal · AI answers need source verification for official syllabus claims.</small><div class="right"><button type="submit" id="send">Send ↗</button></div></div></form>
+</section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let csrfToken=null,student=null,history=[],pairedDevice=null;
+const apiBase=()=>location.protocol==='file:'?'':location.origin;
+const endpoint=path=>apiBase()+'/api/v1'+path;
+function addMessage(role,text){const item=document.createElement('div');item.className='message '+role;const label=document.createElement('small');label.textContent=role==='user'?'You':'Deniska AI';const body=document.createTextNode(text);item.append(label,body);$('messages').append(item);$('messages').scrollTop=$('messages').scrollHeight;}
+function setSignedIn(data){student=data.student;csrfToken=data.csrf_token;$('authBox').classList.add('hidden');$('accountBox').classList.remove('hidden');$('studentLabel').textContent=(student.name||'Student')+' · '+(student.grade||'Grade 11 Science');refreshVoicePanel();}
+async function refreshVoicePanel(){if(!student||!csrfToken)return;const start=$('voiceStart'),stop=$('voiceStop'),status=$('voiceStatus'),deviceText=$('deviceStatus');start.disabled=true;stop.disabled=true;try{const [deviceResponse,providerResponse]=await Promise.all([fetch(endpoint('/student/devices'),{credentials:'include'}),fetch(endpoint('/voice/providers'),{credentials:'include'})]);if(!deviceResponse.ok)throw new Error('Could not read device status.');const deviceData=await deviceResponse.json();const devices=deviceData.devices||[];const device=devices.find(item=>item.device_family==='esp32-s3'&&item.status==='claimed');pairedDevice=device||null;const providerData=providerResponse.ok?await providerResponse.json():{providers:[]};const provider=(providerData.providers||[]).find(item=>item.id==='gemini');const voiceReady=!!(provider&&provider.enabled);if(!device){deviceText.textContent='No paired ESP32-S3 found. Pair your device from Device Management first.';status.textContent='Device not paired.';return;}deviceText.textContent=(device.display_name||'ESP32-S3')+' · '+(device.online?'Online':'Waiting for device heartbeat')+' · '+(device.wifi_rssi!=null?'Wi-Fi '+device.wifi_rssi+' dBm':'Wi-Fi status unknown');const active=!!(device.hardware_status&&device.hardware_status.session_active);status.textContent=voiceReady?(active?'Voice session requested; the device should connect shortly.':'Native voice is available.'):(provider&&provider.reason||'Native voice is disabled until the no-billing provider checks are approved.');start.disabled=!voiceReady||active;stop.disabled=!active; }catch(error){pairedDevice=null;deviceText.textContent='Device status unavailable.';status.textContent=error.message;}}
+async function setVoiceSession(active){if(!student||!csrfToken||!pairedDevice){$('voiceStatus').textContent='Sign in and pair an ESP32-S3 first.';return;}const start=$('voiceStart'),stop=$('voiceStop');start.disabled=true;stop.disabled=true;try{const response=await fetch(endpoint('/student/devices/'+encodeURIComponent(pairedDevice.id)+'/session'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},body:JSON.stringify({active})});const data=await response.json();if(!response.ok)throw new Error(data.detail||'Could not update voice session.');$('voiceStatus').textContent=active?'Voice session requested. ESP32-S3 checks the request every few seconds.':'Voice session stopped.';await refreshVoicePanel();}catch(error){$('voiceStatus').textContent=error.message;await refreshVoicePanel();}}
+$('voiceStart').addEventListener('click',()=>setVoiceSession(true));$('voiceStop').addEventListener('click',()=>setVoiceSession(false));
+async function checkHealth(){try{const r=await fetch(apiBase()+'/health',{credentials:'include'});$('connection').textContent=r.ok?'Backend reachable':'Backend unavailable';}catch{$('connection').textContent='Backend not connected';}}
+async function restore(){try{const r=await fetch(endpoint('/student/auth/me'),{credentials:'include'});if(r.ok)setSignedIn(await r.json());}catch{}}
+$('login').addEventListener('click',async()=>{const status=$('authStatus');status.textContent='Signing in…';try{const r=await fetch(endpoint('/student/auth/login'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});const data=await r.json();if(!r.ok)throw new Error(data.detail||'Sign-in failed');setSignedIn(data);status.textContent='';}catch(e){status.textContent=e.message;}});
+$('logout').addEventListener('click',async()=>{try{await fetch(endpoint('/student/auth/logout'),{method:'POST',credentials:'include',headers:{'X-CSRF-Token':csrfToken||''}});}finally{csrfToken=null;student=null;pairedDevice=null;$('accountBox').classList.add('hidden');$('authBox').classList.remove('hidden');$('deviceStatus').textContent='Sign in to check your paired ESP32-S3.';$('voiceStatus').textContent='Sign in to check your paired device.';$('voiceStart').disabled=true;$('voiceStop').disabled=true;}});
+$('newChat').addEventListener('click',()=>{history=[];$('messages').replaceChildren();addMessage('assistant','New conversation started. What would you like to learn today?');});
+$('composer').addEventListener('submit',async event=>{event.preventDefault();if(!student||!csrfToken){$('authStatus').textContent='Please sign in first.';return;}const text=$('prompt').value.trim();if(!text)return;$('prompt').value='';addMessage('user',text);history.push({role:'user',content:text});const context=history.slice(-10).map(m=>(m.role==='user'?'Student: ':'Deniska AI: ')+m.content).join('\n\n');const grade=$('grade').value.includes('12')?12:11;const message='Continue this conversation naturally. The following is recent conversation context; answer the final student message.\n\n'+context;$('send').disabled=true;$('send').textContent='Thinking…';try{const r=await fetch(endpoint('/agents/run'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},body:JSON.stringify({agent_id:$('agent').value,message,evidence:{grade,subject:$('subject').value||null,interface:'pc_chat_board'}})});const data=await r.json();if(!r.ok)throw new Error(data.detail||'AI request failed');const answer=data.result||'No answer returned.';addMessage('assistant',answer);history.push({role:'assistant',content:answer});}catch(e){addMessage('assistant','I could not complete that request: '+e.message);}finally{$('send').disabled=false;$('send').textContent='Send ↗';}});
+$('prompt').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('composer').requestSubmit();}});
+checkHealth();restore();setInterval(()=>{if(student)refreshVoicePanel();},12000);
+})();
+</script>
+</body></html>

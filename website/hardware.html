@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Deniska AI Raspberry Pi 4 hardware guide: camera, microphone, speaker, dual LCDs, joystick and servo.">
+<title>Deniska AI Hardware Guide</title>
+<style>
+:root{color-scheme:light;--bg:#f5f3ec;--panel:#fffefa;--ink:#29383a;--muted:#687875;--green:#477d70;--line:#dce4dd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#e7e3f1 0,transparent 35%),var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}.wrap{width:min(1000px,calc(100% - 30px));margin:auto}header{border-bottom:1px solid var(--line);background:#f7f5eef0}nav{height:64px;display:flex;align-items:center;justify-content:space-between}a{color:var(--green)}.brand{text-decoration:none;font-weight:800}main{padding:38px 0 70px}.eyebrow{font-size:11px;letter-spacing:.15em;color:var(--green);font-weight:800;text-transform:uppercase}h1{font-size:clamp(34px,6vw,54px);line-height:1.08;margin:8px 0 12px}h2{margin-top:34px}.lead,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}.card{background:linear-gradient(145deg,#fffefa,#f0f4ef);border:1px solid var(--line);border-radius:16px;padding:18px}.card h3{margin:0 0 7px}.card p{margin:5px 0;color:var(--muted);font-size:14px}.warn{border-left:3px solid #c49a55;background:#f5efdf;padding:13px 16px;border-radius:7px;color:#705c3b}.footer{margin-top:45px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body><header><nav class="wrap"><a class="brand" href="index.html">DENISKA AI</a><a href="project.html">How Deniska works</a></nav></header>
+<main class="wrap">
+<div class="eyebrow">Hardware guide · Current approved design</div>
+<h1>One Raspberry Pi. One assistant.</h1>
+<p class="lead">Raspberry Pi 4 Model B is the only active main computer and controller. It runs the robot software and controls the connected parts. Cloud servers provide speech recognition and AI responses; the Pi does not need to run a large AI model.</p>
+<h2>What each component does</h2>
+<div class="grid">
+<article class="card"><h3>Raspberry Pi 4 Model B</h3><p>Main controller. Runs Python device software, connects to cloud services and manages all local hardware interfaces.</p></article>
+<article class="card"><h3>Raspberry Pi camera (OV5647)</h3><p>Connects through the CSI camera interface. Used for on-demand still-image capture when the user requests vision help.</p></article>
+<article class="card"><h3>Two 20×4 I²C LCDs</h3><p>Display 1: question, prompt or conversation. Display 2: options, selection, feedback and device status. Confirm both I²C addresses and safe bus voltage.</p></article>
+<article class="card"><h3>KY-023 joystick</h3><p>Lets the user move through menus and choose options. X/Y analogue axes require an external ADC. The switch can use a suitable 3.3 V GPIO input.</p></article>
+<article class="card"><h3>MAX9814 microphone module</h3><p>Amplifies the microphone signal and provides analogue output. The Pi has no analogue input, so an external ADC or suitable USB audio interface is required.</p></article>
+<article class="card"><h3>LM386 amplifier + 3 W / 8 Ω speaker</h3><p>Amplifies an analogue audio signal from a suitable audio output interface and drives the speaker. Do not connect a speaker directly to GPIO.</p></article>
+<article class="card"><h3>MG996R servo</h3><p>Optional actuator for a small reward mechanism or controlled movement. It needs its own regulated supply capable of handling its current demand.</p></article>
+<article class="card"><h3>Cloud backend</h3><p>Authenticates the Pi, manages requests and connects to cloud STT, AI models and TTS. Provider secrets stay on the backend.</p></article>
+</div>
+<h2>How the Pi connects to the cloud</h2>
+<ol class="muted"><li>First setup: the web app discovers the Pi over BLE and sends Wi-Fi setup details through a secured provisioning connection.</li><li>After Wi-Fi connects, the Pi registers with the cloud backend using a short-lived setup authorization.</li><li>The backend issues a device-specific credential that can be revoked.</li><li>Normal communication uses HTTPS for API requests and WSS for real-time events or streaming features.</li><li>The Pi initiates the connection, so no public incoming port needs to be opened on the home router.</li></ol>
+<h2>Important electrical safety</h2>
+<div class="warn"><b>GPIO is 3.3 V only and is not 5 V tolerant.</b> Never connect an unverified 5 V signal or I²C pull-up directly to a Pi GPIO pin. Use a suitable level shifter or verify a safe 3.3 V bus. The MAX9814 and joystick analogue axes need an ADC if using their analogue outputs. Do not power the MG996R from the Pi's 3.3 V pin or a GPIO pin; use a separate regulated supply, common signal ground and suitable mechanical limits.</div>
+<h2>Build order</h2>
+<ol class="muted"><li>Confirm Pi power, operating system and cooling.</li><li>Check LCD backpack voltage and addresses before connecting both displays.</li><li>Bring up both LCDs and local joystick navigation.</li><li>Choose and verify the audio input/output interface, then connect microphone and speaker.</li><li>Verify the CSI camera with a single local capture; do not retain unnecessary test photos.</li><li>Connect cloud voice and AI services after backend setup.</li><li>Test the servo only after power and mechanical safety checks.</li></ol>
+<p class="muted">ESP32, ESP32-S3, ESP32-CAM and ESP8266 are not active controllers or firmware targets in this design. Raspberry Pi 4 is the sole controller.</p>
+<div class="footer"><a href="project.html">Read the complete Deniska AI architecture</a> · <a href="learning.html">Learning Hub</a></div>
+</main></body></html>

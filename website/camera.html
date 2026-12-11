@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d16"><title>Deniska Camera | Raspberry Pi 4</title>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#111a29;--line:#26354b;--muted:#91a0b7;--accent:#8df0cf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font:15px/1.65 system-ui,sans-serif;min-height:100vh}main{max-width:850px;margin:auto;padding:28px 16px 55px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:15px 0}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--accent);font-weight:800;text-transform:uppercase}h1{font-size:clamp(32px,6vw,48px);line-height:1.08;margin:8px 0 12px}.muted{color:var(--muted)}.status{border-left:3px solid var(--accent);padding:12px 14px;background:#0b1b20;border-radius:6px;color:#c5d9d4}.footer{margin-top:35px;color:var(--muted);font-size:13px}a{color:var(--accent)}
+</style></head>
+<body><main>
+<div class="eyebrow">Camera · Raspberry Pi CSI</div><h1>Deniska Camera</h1>
+<p class="muted">The active camera is connected directly to the Raspberry Pi 4 Model B CSI camera interface. ESP32-CAM streaming is a retired legacy design and is not used by the current architecture.</p>
+<section class="panel"><h2>Current status</h2><p class="status">Camera hardware integration has not yet been verified on the Raspberry Pi 4. Live view, photo capture and AI vision controls will be enabled only after the exact camera module is identified and a local Picamera2/libcamera test passes.</p></section>
+<section class="panel"><h2>Safe first test</h2><ol class="muted"><li>Identify the exact Raspberry Pi camera module and ribbon orientation.</li><li>Power down the Pi before connecting the CSI ribbon.</li><li>Boot Raspberry Pi OS and check camera detection with rpicam-hello --list-cameras.</li><li>Test a local still capture before enabling any upload or AI vision feature.</li><li>Capture only on explicit user request; raw images are not retained by default.</li></ol></section>
+<section class="panel"><h2>Privacy</h2><p class="muted">No continuous recording is enabled. Camera capture will require a deliberate action, bounded processing and no raw-media retention by default.</p></section>
+<div class="footer"><a href="hardware.html">Hardware architecture</a> · <a href="project.html">Project report</a> · Deniska AI Learning Companion</div>
+</main></body></html>

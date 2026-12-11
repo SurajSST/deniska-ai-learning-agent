@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Run the Deniska AI Learning Companion specialist agents for tutoring, study planning, revision, entrance practice, homework and classroom support."><title>Deniska AI Agent Command Centre</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07111e;--panel:#122238;--ink:#f3f7ff;--muted:#b6c4d8;--mint:#8df0cf;--blue:#9bc2ff;--line:#ffffff20;--warn:#ffd28a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% 0%,#23476b 0,transparent 36%),var(--bg);color:var(--ink);font:15px/1.65 'DM Sans',sans-serif}.wrap{width:min(1160px,calc(100% - 32px));margin:auto}header{position:sticky;top:0;z-index:4;background:#07111eea;backdrop-filter:blur(15px);border-bottom:1px solid var(--line)}nav{height:66px;display:flex;align-items:center;justify-content:space-between}a{color:var(--mint)}.brand{font:800 18px Manrope;color:var(--ink);text-decoration:none}.hero{padding:48px 0 26px}.eyebrow,.tag{color:var(--mint);font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:800}.hero h1{font:800 clamp(36px,6vw,62px)/1.06 Manrope;letter-spacing:-.05em;margin:8px 0}.muted{color:var(--muted)}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:11px;color:var(--muted);margin:3px}.layout{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}.panel,.card{background:linear-gradient(145deg,#172940,#0e1a2b);border:1px solid var(--line);border-radius:17px;padding:18px}.panel h2{font:700 20px Manrope;margin:4px 0 12px}.agent-list{display:grid;gap:8px}.agent{width:100%;text-align:left;background:#0b1b2b;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px;cursor:pointer;font:600 13px 'DM Sans'}.agent.active{border-color:var(--mint);background:#102b31}.agent small{display:block;color:var(--muted);font-weight:400;margin-top:3px}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border-radius:10px;background:#081626;color:var(--ink);border:1px solid var(--line);font:inherit}.field textarea{min-height:110px;resize:vertical}.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--mint);color:#06151a;font-weight:800;cursor:pointer}.btn.secondary{background:#1b3049;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.output{white-space:pre-wrap;background:#07111e;border:1px solid var(--line);border-radius:12px;padding:16px;color:#e0edfa;min-height:200px;overflow-wrap:anywhere}.status{font-size:12px;color:var(--muted);margin-top:8px}.status.warn{color:var(--warn)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.note{font-size:12px;color:var(--muted);border-left:3px solid var(--blue);padding:9px 12px;background:#0b1b2b}.section{margin-top:14px}.preview{max-width:100%;max-height:240px;display:none;border-radius:12px;margin-top:10px}.hidden{display:none!important}footer{padding:32px 0 50px;color:var(--muted);font-size:12px}@media(max-width:800px){.layout{grid-template-columns:1fr}.agent-list{grid-template-columns:1fr 1fr}}@media(max-width:520px){.agent-list,.two{grid-template-columns:1fr}.hero{padding-top:38px}}
+</style><script src="language.js" defer></script></head><body><header><nav class="wrap"><a class="brand" href="learning.html">DENISKA. LEARNING</a><a href="learning.html">← Learning Hub</a></nav></header>
+<main class="wrap"><section class="hero"><div class="eyebrow">Deniska AI · Agent command centre</div><h1>One learning goal.<br><span style="color:var(--mint)">A whole team of agents.</span></h1><p class="muted">Choose a specialist or let the Central AI Agent Manager coordinate your task. All eleven agents use the secure server-side AI provider after student sign-in.</p><span class="pill">11 specialist agents</span><span class="pill">Student profile aware</span><span class="pill">Voice input on supported browsers</span></section>
+<section class="panel section" id="accountPanel">
+<div class="tag">STUDENT ACCOUNT · SECURE SIGN-IN</div><h2>Your personal learning account</h2>
+<div id="authForm">
+<div class="two">
+<div class="field"><label for="authMode">Account action</label><select id="authMode"><option value="register">Create a student account</option><option value="login">Sign in to an existing account</option></select></div>
+<div class="field" id="authNameField"><label for="authName">Display name</label><input id="authName" maxlength="60" placeholder="Your name"></div>
+</div>
+<div class="two">
+<div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="username" placeholder="you@example.com"></div>
+<div class="field"><label for="authPassword">Password (12+ characters)</label><input id="authPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="Create a strong password"></div>
+</div>
+<button class="btn" id="authSubmit">Create account</button>
+<p class="status" id="authStatus" aria-live="polite">Create an account to save your profile and use AI agents. Email verification and password recovery are not enabled yet.</p>
+</div>
+<div id="signedInPanel" class="hidden">
+<p id="signedInLabel"></p><p class="status" id="usageLabel"></p>
+<div class="actions"><button class="btn secondary" id="saveStudentProfile">Save study profile</button><button class="btn secondary" id="studentLogout">Sign out</button></div>
+</div>
+</section>\n<div class="layout"><aside class="panel"><div class="tag">01 / Your agent team</div><h2>Select an agent</h2><div id="agentList" class="agent-list"></div><div class="section"><div class="tag">02 / Connection</div><div class="field"><label for="apiBase">Backend API address (optional)</label><input id="apiBase" placeholder="https://your-api.example.com"></div><button class="btn secondary" id="saveApi">Save API address</button><p class="status" id="connectionStatus">Using the secure same-origin API proxy. Leave blank unless you need to override the backend address.</p></div></aside>
+<section class="panel"><div class="tag" id="agentGroup">COORDINATION</div><h2 id="agentTitle">Central AI Agent Manager</h2><p class="muted" id="agentDescription">Describe your goal and let the manager coordinate the right specialist.</p>
+<div class="two"><div class="field"><label for="studentName">Student nickname (optional)</label><input id="studentName" maxlength="40" placeholder="Your name"></div><div class="field"><label for="studentLevel">Level</label><select id="studentLevel"><option>Grade 11 Science</option><option>Grade 12 Science</option><option>IOE Engineering Entrance</option><option>MEC Medical / MBBS Entrance</option></select></div></div>
+<div class="two"><div class="field"><label for="goal">Target / exam</label><input id="goal" maxlength="120" placeholder="e.g. IOE entrance in 45 days"></div><div class="field"><label for="hours">Daily study hours</label><select id="hours"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div></div>
+<div class="field"><label for="subjects">Subjects / weak topics</label><input id="subjects" maxlength="250" placeholder="Physics, Mathematics; weak in mechanics and calculus"></div>
+<div class="field"><label for="task">What should your agent do?</label><textarea id="task" maxlength="5000" placeholder="Example: Explain Newton's laws using a simple example, then give me five entrance-level questions."></textarea></div>
+<div id="evidenceFields" class="field hidden"><label for="evidence">Learning evidence (optional JSON)</label><textarea id="evidence" placeholder='{"attempts":[{"score":60},{"score":75}],"completed_sessions":4}'></textarea></div>
+<div id="homeworkFields" class="field hidden"><label for="solution">Your attempted solution (optional)</label><textarea id="solution" placeholder="Paste the full question and your working. Include steps, not just the final answer."></textarea></div>
+<div id="visionFields" class="field hidden"><label for="imageFile">Choose an image (JPEG, PNG or WebP · max 2 MB)</label><input type="file" id="imageFile" accept="image/*"><img id="imagePreview" class="preview" alt="Selected image preview"><p class="status warn">The selected image is sent to the configured vision model when you run this agent. Do not upload sensitive or personal images.</p></div>
+<div class="actions"><button class="btn" id="runAgent">Run agent</button><button class="btn secondary" id="voiceInput">🎙 Speak</button><button class="btn secondary" id="readAnswer">🔊 Read answer</button><button class="btn secondary" id="copyAnswer">Copy result</button></div>
+<p class="status" id="runStatus" aria-live="polite">Ready. Choose an agent and enter a task.</p>
+<div class="section"><div class="tag">03 / Agent result</div><div class="output" id="result">Your agent's work will appear here.</div></div>
+<div class="note section"><b>Capability transparency:</b> All eleven agents now require a student account and call a server-side AI model. Voice uses browser speech input and playback; Vision sends a selected image (maximum 2 MB) to a vision-capable model. Conversation prompts and answers are not stored, but account profiles, hashed sessions and daily usage totals are stored in the persistent database. Daily AI limits are enforced before inference.</div>
+</section></div>
+<section class="panel section"><div class="tag">04 / Privacy & safe use</div><p class="muted">Do not enter passwords, phone numbers, school IDs, home addresses or other sensitive personal information. The service stores student account details, hashed session tokens and daily AI usage counters; it does not store conversation text. Email verification and password recovery are not yet enabled. Use an email address you control, choose a unique password, and never enter sensitive identity information. Science lab guidance must be reviewed by a teacher before any physical experiment. AI-generated material must be checked against current official CDC/NEB and IOE/MEC sources.</p></section>
+</main><footer class="wrap">Deniska AI Learning Companion · Specialist agent workspace · Browser profile data remains on this device.</footer>
+<script>
+const AGENTS=[
+{id:'manager',name:'Central AI Agent Manager',group:'Coordination',desc:'Routes your learning goal to the right specialist and coordinates next actions.'},
+{id:'tutor',name:'Personal AI Tutor',group:'Learning',desc:'Explains a concept step by step, then checks understanding.'},
+{id:'planner',name:'Study Strategy Agent',group:'Planning',desc:'Builds a balanced seven-day plan from your available hours and target.'},
+{id:'analyst',name:'Learning Analyst',group:'Progress',desc:'Reviews actual quiz and study evidence; avoids guessing at mastery.'},
+{id:'entrance',name:'IOE / MEC Entrance Coach',group:'Examination',desc:'Supports engineering and medical entrance practice and exam strategy.'},
+{id:'revision',name:'Memory & Revision Agent',group:'Learning',desc:'Builds active-recall cards and spaced revision sessions.'},
+{id:'homework',name:'Homework Checker',group:'Assessment',desc:'Checks your typed working and explains possible mistakes.'},
+{id:'voice',name:'Voice Conversation Agent',group:'Device',desc:'Uses browser speech-to-text and text-to-speech where supported.'},
+{id:'vision',name:'Vision & Camera Agent',group:'Device',desc:'Uploads an image to a configured vision-capable model for analysis.'},
+{id:'lab',name:'Virtual Science Lab Agent',group:'Practical science',desc:'Creates safe experiment plans, observations and report structures.'},
+{id:'teacher',name:'Teacher Assistant',group:'Teaching',desc:'Drafts lesson outlines, worksheets, question sets and rubrics.'}
+];
+let active='manager',lastResult='';
+const $=id=>document.getElementById(id);
+const savedProfile=()=>{try{const all=JSON.parse(localStorage.getItem('deniska_student_profiles_v1')||'{}');const first=Object.values(all)[0];return first||{}}catch{return {}}};
+function profile(){const p=savedProfile();return {name:$('studentName').value.trim()||p.name||'',grade:$('studentLevel').value||p.grade||'',target:$('goal').value.trim()||p.target||'',hours:Number($('hours').value||p.hours||2),subjects:$('subjects').value.trim().split(',').map(x=>x.trim()).filter(Boolean).slice(0,10),weakness:p.weakness||$('subjects').value.trim(),confidence:p.level||''}}
+function render(){const list=$('agentList');list.innerHTML='';AGENTS.forEach(a=>{const b=document.createElement('button');b.className='agent'+(a.id===active?' active':'');b.innerHTML=a.name+'<small>'+a.desc+'</small>';b.addEventListener('click',()=>select(a.id));list.append(b)});const a=AGENTS.find(x=>x.id===active);$('agentTitle').textContent=a.name;$('agentGroup').textContent=a.group.toUpperCase();$('agentDescription').textContent=a.desc;$('evidenceFields').classList.toggle('hidden',active!=='analyst');$('homeworkFields').classList.toggle('hidden',active!=='homework');$('visionFields').classList.toggle('hidden',active!=='vision');$('task').placeholder=active==='manager'?'Example: I have IOE entrance in 45 days and struggle with Physics. Make a plan and test me.': 'Describe the task for '+a.name+'.'}
+function select(id){active=id;render();$('runStatus').textContent='Selected '+AGENTS.find(x=>x.id===id).name+'.'}
+async function run(){
+ if(!currentStudent){$('runStatus').textContent='Please create a student account or sign in before running an AI agent.';$('accountPanel').scrollIntoView({behavior:'smooth'});return}
+ const message=($('task').value||'').trim()+(active==='homework'?'\n\nAttempted solution: '+$('solution').value:'');
+ if(!message){$('runStatus').textContent='Please describe the task first.';return}
+ const btn=$('runAgent');btn.disabled=true;$('runStatus').textContent='Running '+AGENTS.find(a=>a.id===active).name+' with the AI provider…';
+ let evidence={};if(active==='analyst'){try{evidence=JSON.parse($('evidence').value||'{}')}catch{$('runStatus').textContent='Evidence must be valid JSON.';btn.disabled=false;return}}
+ try{
+  const body={agent_id:active,message,evidence};
+  if(active==='vision'){
+   if(!selectedImageData)throw new Error('Choose an image (2 MB maximum) before running the Vision Agent.');
+   body.image_data=selectedImageData;body.image_mime_type=selectedImageMime;
+  }
+  const data=await apiRequest('/api/v1/agents/run',{method:'POST',body:JSON.stringify(body),csrf:true});
+  lastResult=data.result;$('result').textContent=lastResult;
+  $('runStatus').textContent='Live AI response · '+data.usage.requests_remaining+' AI requests remain today.';
+  updateUsage(data.usage);
+ }catch(error){$('runStatus').textContent=error.message;$('runStatus').classList.add('warn')}
+ finally{btn.disabled=false}
+}
+$('runAgent').addEventListener('click',run);
+$('copyAnswer').addEventListener('click',async()=>{if(!lastResult)return;try{await navigator.clipboard.writeText(lastResult);$('runStatus').textContent='Result copied.'}catch{$('runStatus').textContent='Clipboard unavailable; select the result text to copy.'}});
+$('readAnswer').addEventListener('click',()=>{if(!lastResult||!('speechSynthesis'in window)){ $('runStatus').textContent='Speech playback is not supported in this browser.';return}speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(lastResult))});
+$('voiceInput').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('runStatus').textContent='Speech recognition is not supported here. Try a supported browser or type your question.';return}const rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=1;rec.onstart=()=>$('runStatus').textContent='Listening…';rec.onerror=e=>$('runStatus').textContent='Speech recognition error: '+e.error;rec.onresult=e=>{$('task').value=($('task').value+' '+e.results[0][0].transcript).trim();$('runStatus').textContent='Speech converted to text. Press Run agent.'};rec.start()});
+$('imageFile').addEventListener('change',async e=>{const f=e.target.files[0];const img=$('imagePreview');selectedImageData=null;selectedImageMime='';if(!f){img.style.display='none';return}if(!['image/jpeg','image/png','image/webp'].includes(f.type)){ $('runStatus').textContent='Use a JPEG, PNG or WebP image.';return}if(f.size>2*1024*1024){$('runStatus').textContent='Image must be 2 MB or smaller.';return}img.src=URL.createObjectURL(f);img.style.display='block';try{const bytes=new Uint8Array(await f.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));selectedImageData=btoa(binary);selectedImageMime=f.type;$('runStatus').textContent='Image ready for secure vision-model analysis after you run the agent.'}catch{$('runStatus').textContent='Could not prepare this image.'}});
+const DEFAULT_API_BASE='';
+let csrfToken='',currentStudent=null,selectedImageData=null,selectedImageMime='';
+$('apiBase').value=localStorage.getItem('deniska_agent_api_base')||DEFAULT_API_BASE;
+function apiBase(){return $('apiBase').value.trim().replace(/\/$/,'')}
+async function apiRequest(path,options={}){
+ const headers=new Headers(options.headers||{});if(options.body)headers.set('Content-Type','application/json');if(options.csrf&&csrfToken)headers.set('X-CSRF-Token',csrfToken);
+ const response=await fetch(apiBase()+path,{...options,headers,credentials:'include'});
+ let data={};try{data=await response.json()}catch{}
+ if(!response.ok){const detail=data.detail;throw new Error(typeof detail==='string'?detail:(detail?.message||'Backend request failed (HTTP '+response.status+').'))}
+ return data;
+}
+function updateUsage(usage){if(!usage)return;$('usageLabel').textContent='Today: '+usage.requests_used+'/'+usage.requests_limit+' AI requests · estimated token allowance '+usage.estimated_tokens_used+'/'+usage.estimated_tokens_limit+' · resets at 00:00 UTC.'}
+function setSignedIn(data){
+ currentStudent=data.student;csrfToken=data.csrf_token||'';$('authForm').classList.add('hidden');$('signedInPanel').classList.remove('hidden');
+ $('signedInLabel').textContent='Signed in as '+currentStudent.name+' · '+currentStudent.email;
+ $('studentName').value=currentStudent.name||'';$('studentLevel').value=currentStudent.grade||'Grade 11 Science';$('goal').value=currentStudent.target||'';$('hours').value=String(currentStudent.hours||2);$('subjects').value=(currentStudent.subjects||[]).join(', ');
+ updateUsage(data.usage);$('connectionStatus').textContent='Secure student session connected to the FastAPI service.';
+}
+function setSignedOut(message){currentStudent=null;csrfToken='';$('authForm').classList.remove('hidden');$('signedInPanel').classList.add('hidden');if(message)$('authStatus').textContent=message}
+$('authMode').addEventListener('change',()=>{$('authNameField').classList.toggle('hidden',$('authMode').value==='login');$('authSubmit').textContent=$('authMode').value==='login'?'Sign in':'Create account';$('authPassword').setAttribute('autocomplete',$('authMode').value==='login'?'current-password':'new-password')});
+$('authSubmit').addEventListener('click',async()=>{
+ const mode=$('authMode').value;const email=$('authEmail').value.trim();const password=$('authPassword').value;
+ if(!email||!password){$('authStatus').textContent='Enter your email and password.';return}
+ if(mode==='register'&&password.length<12){$('authStatus').textContent='Use a password with at least 12 characters.';return}
+ const payload={email,password};if(mode==='register'){payload.display_name=$('authName').value.trim();payload.grade=$('studentLevel').value;payload.target=$('goal').value.trim();payload.subjects=$('subjects').value.split(',').map(x=>x.trim()).filter(Boolean);payload.hours=Number($('hours').value||2)}
+ $('authSubmit').disabled=true;$('authStatus').textContent=mode==='register'?'Creating account…':'Signing in…';
+ try{const data=await apiRequest('/api/v1/student/auth/'+mode,{method:'POST',body:JSON.stringify(payload)});$('authPassword').value='';setSignedIn(data);$('authStatus').textContent='Account session active.'}
+ catch(error){$('authStatus').textContent=error.message}
+ finally{$('authSubmit').disabled=false}
+});
+$('saveStudentProfile').addEventListener('click',async()=>{
+ if(!currentStudent)return;
+ try{const data=await apiRequest('/api/v1/student/auth/profile',{method:'PATCH',csrf:true,body:JSON.stringify({display_name:$('studentName').value.trim(),grade:$('studentLevel').value,target:$('goal').value.trim(),subjects:$('subjects').value.split(',').map(x=>x.trim()).filter(Boolean),hours:Number($('hours').value||2)})});currentStudent=data.student;$('signedInLabel').textContent='Signed in as '+currentStudent.name+' · '+currentStudent.email;$('authStatus').textContent='Study profile saved to your account.'}
+ catch(error){$('authStatus').textContent=error.message}
+});
+$('studentLogout').addEventListener('click',async()=>{try{await apiRequest('/api/v1/student/auth/logout',{method:'POST',csrf:true});setSignedOut('You have signed out.')}catch(error){$('authStatus').textContent=error.message}});
+$('saveApi').addEventListener('click',()=>{localStorage.setItem('deniska_agent_api_base',$('apiBase').value.trim());$('connectionStatus').textContent='Backend address saved on this browser.'});
+async function restoreSession(){try{const data=await apiRequest('/api/v1/student/auth/me');setSignedIn(data)}catch(error){setSignedOut('Sign in to save your study profile and use the live AI agents. '+error.message)}}
+const p=savedProfile();if(p.name)$('studentName').value=p.name;if(p.grade)$('studentLevel').value=p.grade;if(p.target)$('goal').value=p.target;if(p.hours)$('hours').value=String(p.hours);if(p.subjects)$('subjects').value=p.subjects.join(', ');render();restoreSession();
+</script></body></html>

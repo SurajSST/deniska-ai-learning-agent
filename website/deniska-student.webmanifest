@@ -1,0 +1,21 @@
+{
+  "id": "student-games.html",
+  "name": "Deniska Student Arena",
+  "short_name": "Deniska",
+  "description": "Learn, play curriculum quizzes and track your progress.",
+  "start_url": "student-games.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090e1b",
+  "theme_color": "#0b1020",
+  "categories": ["education", "games"],
+  "icons": [
+    {
+      "src": "deniska-student-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

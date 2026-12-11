@@ -1,0 +1,31 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+node_modules/
+.next/
+uploads/
+audio-cache/
+curriculum/raw/
+data/
+
+# Local ESP32 firmware credentials
+firmware/esp32-s3/include/secrets.h
+firmware/esp32-cam/include/secrets.h
+
+# Local ESP32 hardware pin configuration
+firmware/esp32-s3/include/hardware_config.h
+firmware/esp32-cam/include/camera_pins.local.h
+
+# PlatformIO build output (generated locally)
+.pio/
+
+# Temporary hardware diagnostics
+/temp-esp32cam-diag/

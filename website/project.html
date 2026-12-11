@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f3ec">
+<meta name="description" content="Understand Deniska AI: a cloud-powered, multilingual voice assistant with a PC Chat Board, ESP32-S3 voice device, separate ESP32-CAM and learning tools.">
+<title>How Deniska AI Works | Deniska AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f5f3ec;--panel:#fffefa;--ink:#29383a;--muted:#687875;--green:#477d70;--green2:#e5efe8;--blue:#788eaa;--line:#dce4dd;--gold:#9b7440}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:82px}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#e7e3f1 0,transparent 34%),radial-gradient(ellipse at 3% 38%,#e3eee6 0,transparent 28%),var(--bg);color:var(--ink);font:16px/1.75 'DM Sans',sans-serif}a{color:var(--green)}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+header{position:sticky;top:0;z-index:10;background:#f7f5eeeF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:15px}nav a{text-decoration:none;color:var(--ink);font-weight:700;font-size:13px}.brand{font:800 19px Manrope;letter-spacing:-.04em}.brand span{color:var(--green)}.navlinks{display:flex;gap:17px;flex-wrap:wrap}
+.hero{padding:72px 0 48px}.eyebrow,.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);font-weight:800}.hero h1{font:800 clamp(40px,6.5vw,72px)/1.04 Manrope;letter-spacing:-.065em;margin:15px 0}.hero h1 span{color:var(--green)}.lead{font-size:18px;color:var(--muted);max-width:850px}.pills{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}.pill{border:1px solid var(--line);background:#fffefa;border-radius:99px;padding:6px 12px;font-size:12px;color:#536963}.callout{background:linear-gradient(120deg,#e4eee7,#eeebf5);border:1px solid #cbdccf;border-radius:18px;padding:18px 21px;margin:22px 0}.callout strong{color:var(--green)}
+section{padding:42px 0;border-top:1px solid var(--line)}h2{font:800 clamp(29px,4vw,43px)/1.12 Manrope;letter-spacing:-.055em;margin:8px 0 13px}h3{font:700 19px Manrope;margin:9px 0 6px}p{margin:8px 0;color:var(--muted)}.intro{max-width:850px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.two{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{background:linear-gradient(145deg,#fffefa,#f0f4ef);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 25px #586b5d09}.card p{font-size:14px}.icon{font-size:25px}.tag{font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:var(--green);font-weight:800}.diagram{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:23px 0}.node{position:relative;background:#fffefa;border:1px solid var(--line);border-radius:15px;padding:15px 10px;text-align:center;font-size:13px}.node b{display:block;color:var(--green);font:800 15px Manrope;margin-bottom:5px}.node:not(:last-child):after{content:'→';position:absolute;right:-12px;top:40%;z-index:2;color:var(--green);font-weight:800}.subnote{font-size:12px;color:#75847e}.steps{display:grid;gap:10px;counter-reset:num}.step{counter-increment:num;display:grid;grid-template-columns:42px 1fr;gap:12px;padding:15px;background:#fffefa;border:1px solid var(--line);border-radius:14px}.step:before{content:counter(num);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--green2);color:var(--green);font-weight:800}.step h3{margin:0}.step p{margin:3px 0 0;font-size:14px}.status{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:99px;background:#edf0e8;color:#526b59}.status.plan{background:#f4eddf;color:#8a6737}.status.progress{background:#e7edf5;color:#536d8c}.list{padding-left:20px;color:var(--muted)}.list li{margin:5px 0}.warning{border-left:3px solid #c49a55;padding:13px 16px;background:#f5efdf;border-radius:0 12px 12px 0;color:#705c3b}.footer{padding:30px 0 55px;color:var(--muted);font-size:13px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.diagram{grid-template-columns:1fr}.node:not(:last-child):after{content:'↓';right:50%;top:auto;bottom:-17px}.hero{padding-top:52px}}@media(max-width:560px){.wrap{width:calc(100% - 28px)}.grid,.two{grid-template-columns:1fr}.navlinks a:nth-child(n+3){display:none}.hero h1{font-size:43px}.step{grid-template-columns:34px 1fr}}
+</style>
+<script src="language.js" defer></script>
+</head>
+<body>
+<header><nav class="wrap"><a class="brand" href="index.html">DENISKA<span>.</span></a><div class="navlinks"><a href="#how">How it works</a><a href="#voice">Voice AI</a><a href="#hardware">Hardware</a><a href="#privacy">Privacy</a><a href="hardware.html">Hardware guide</a><a href="learning.html">Learning Hub</a></div></nav></header>
+<main class="wrap">
+<div class="hero">
+<div class="eyebrow">A simple guide to our project</div>
+<h1>Meet Deniska AI.<br><span>Your intelligent companion.</span></h1>
+<p class="lead">Deniska AI is a multilingual, voice-first assistant. You can speak to it, ask questions, use its camera when needed, listen to answers and see useful information on two small screens. It can help with school learning, but it is designed to be useful for many safe everyday questions and tasks too.</p>
+<div class="pills"><span class="pill">Cloud-powered AI</span><span class="pill">ESP32-S3 voice device</span><span class="pill">PC Chat Board</span><span class="pill">Voice + camera</span><span class="pill">Two displays + joystick</span><span class="pill">Learning tools</span></div>
+<div class="callout"><strong>Our chosen design:</strong> the AI services run in the cloud, ESP32-S3 controls microphone input and speaker output; ESP32-CAM provides separate on-demand camera capability, and the website lets people manage their account and device. The Pi and cloud use a secure combination of HTTPS and WebSocket connections. This is the approved architecture; individual features are being built and tested in stages.</div>
+</div>
+
+<section id="about"><div class="kicker">01 / The idea</div><h2>What is Deniska AI?</h2><p class="intro">Think of Deniska as a small robot with a connection to powerful AI services. The robot handles the things it can physically do—listen, show text, play sound, take a picture when asked and control its buttons or servo. The cloud handles speech recognition and AI responses. The website is the place to manage the system.</p>
+<div class="grid">
+<article class="card"><div class="icon">🧠</div><h3>The cloud is the AI brain</h3><p>Cloud services turn speech into text, understand the request, choose an AI model and prepare a spoken answer. AI provider keys stay on the secure server.</p></article>
+<article class="card"><div class="icon">🤖</div><h3>ESP32-S3 is the voice controller</h3><p>ESP32-S3 connects to Wi-Fi, captures microphone audio through INMP441 and plays AI audio through MAX98357A. ESP32-CAM is a separate live-only camera endpoint.</p></article>
+<article class="card"><div class="icon">🌐</div><h3>The website is the control centre</h3><p>Users can sign in, connect and manage a device, view status, adjust available AI settings and use the learning website.</p></article>
+</div></section>
+
+<section id="how"><div class="kicker">02 / Whole system</div><h2>How the parts work together</h2><p>Here is the complete journey in one picture. The arrows show the normal direction of information, not a requirement that every feature be active all the time.</p>
+<div class="diagram">
+<div class="node"><b>1 · YOU</b>Speak, use joystick or request a camera check</div>
+<div class="node"><b>2 · ESP32-S3</b>Captures voice and plays AI responses</div>
+<div class="node"><b>3 · SECURE INTERNET</b>HTTPS and WebSocket Secure</div>
+<div class="node"><b>4 · CLOUD SERVER</b>Checks device, manages request and AI services</div>
+<div class="node"><b>5 · AI + DATA</b>Speech, AI model, vision and database</div>
+</div>
+<div class="two">
+<article class="card"><h3>What comes back?</h3><p>The cloud streams answer audio back to ESP32-S3, which plays it through the speaker. The PC Chat Board displays text replies and conversation history.</p></article>
+<article class="card"><h3>What does the website do?</h3><p>The web app connects to the same backend. It manages user accounts and device settings; it does not need to stay open for the robot to have its normal conversation.</p></article>
+</div>
+</section>
+
+<section id="voice"><div class="kicker">03 / Talking with Deniska</div><h2>How a voice conversation works</h2><p class="intro">Live voice processing is designed for the cloud. ESP32-S3 handles bounded audio capture and playback rather than running a large language model locally.</p>
+<div class="steps">
+<article class="step"><div><h3>You speak to the microphone</h3><p>The Pi captures the audio when the listening feature is activated. It should not continuously record by default.</p></div></article>
+<article class="step"><div><h3>The Pi securely sends the audio</h3><p>It sends the audio to the cloud using HTTPS or a secure live WebSocket session, depending on the feature.</p></div></article>
+<article class="step"><div><h3>Cloud speech recognition understands the words</h3><p>Speech-to-Text (STT) changes speech into text and identifies the language when supported by the selected service.</p></div></article>
+<article class="step"><div><h3>The AI prepares an answer</h3><p>The backend chooses an available AI provider, applies the right assistant settings and prepares a response. It can use learning resources or other approved tools when available.</p></div></article>
+<article class="step"><div><h3>Cloud text-to-speech creates audio</h3><p>Text-to-Speech (TTS) turns the response into speech in a supported language and voice.</p></div></article>
+<article class="step"><div><h3>Deniska speaks and displays the answer</h3><p>The Pi plays the returned audio through the speaker and displays a short answer, prompt or status on its screens.</p></div></article>
+</div>
+<p class="subnote">The selected STT, LLM and TTS providers, supported languages, streaming speed and pricing will be confirmed during implementation. Cloud AI use may require paid API credits; free access is not guaranteed.</p>
+</section>
+
+<section id="camera"><div class="kicker">04 / Seeing and understanding</div><h2>How the camera works</h2><div class="two">
+<article class="card"><h3>Only when needed</h3><p>When the user asks Deniska to look at something, the Pi captures the required image and sends it securely for cloud vision analysis.</p></article>
+<article class="card"><h3>Answer, not an image archive</h3><p>The AI returns an explanation. The design does not require a permanent photo collection; temporary image data should be removed after processing unless the user explicitly chooses an allowed save feature.</p></article>
+</div></section>
+
+<section id="connection"><div class="kicker">05 / Connection</div><h2>What does “hybrid communication” mean?</h2><p>Hybrid means we use different connection methods for different jobs. It does not mean we need another microcontroller.</p>
+<div class="grid">
+<article class="card"><div class="tag">First-time setup</div><h3>Bluetooth (BLE)</h3><p>The website helps the user find their nearby Pi and securely send Wi-Fi setup details. This is for initial provisioning, not normal AI conversations.</p></article>
+<article class="card"><div class="tag">Normal requests</div><h3>HTTPS</h3><p>Used for sign-in, device registration, settings, status checks and ordinary API requests.</p></article>
+<article class="card"><div class="tag">Live connection</div><h3>WebSocket Secure (WSS)</h3><p>Used for real-time messages, live device commands and, when implemented, streaming voice sessions.</p></article>
+<article class="card"><div class="tag">Inside the robot</div><h3>GPIO, I²C, SPI and CSI</h3><p>These local hardware connections let the Pi communicate with the displays, joystick ADC, camera and other components.</p></article>
+</div>
+<p class="warning">The Pi starts the secure connection to the cloud. We do not need to expose the Pi directly to the public internet or open an incoming port on the home router. A temporary Wi-Fi hotspot is planned as a fallback if Bluetooth setup is unavailable; it is not yet confirmed as implemented.</p>
+</section>
+
+<section id="hardware"><div class="kicker">06 / The physical robot</div><h2>What is inside Deniska?</h2><div class="grid">
+<article class="card"><div class="icon">🖥️</div><h3>ESP32-S3 development board</h3><p>The main voice controller. It connects to Wi-Fi, the INMP441 microphone and MAX98357A speaker amplifier.</p></article>
+<article class="card"><div class="icon">📷</div><h3>ESP32-CAM</h3><p>A separate camera endpoint for on-demand live-only viewing. Camera media is not persistently stored by default.</p></article>
+<article class="card"><div class="icon">🎙️</div><h3>Microphone</h3><p>The MAX9814 microphone module provides analogue audio. An analogue-to-digital converter (ADC) is needed before the Pi can read that signal.</p></article>
+<article class="card"><div class="icon">🔊</div><h3>Speaker and amplifier</h3><p>The LM386 amplifier drives the 3 W / 8 Ω speaker so Deniska can play cloud-generated speech and sounds.</p></article>
+<article class="card"><div class="icon">📟</div><h3>Two 20×4 LCDs</h3><p>Screen 1 can show questions or prompts. Screen 2 can show choices, selection, feedback and device status.</p></article>
+<article class="card"><div class="icon">🕹️</div><h3>KY-023 joystick</h3><p>Lets the user move through menus and select options. Its analogue X/Y outputs need an ADC; the push switch can use a suitable GPIO input.</p></article>
+<article class="card"><div class="icon">⚙️</div><h3>MG996R servo</h3><p>An optional actuator for a small reward mechanism or another controlled movement. It needs a separate suitable power supply.</p></article>
+<article class="card"><div class="icon">☁️</div><h3>Cloud backend and database</h3><p>The server manages accounts, device access, AI provider routing and application data. PostgreSQL is the selected target database direction; final hosting and database provisioning remain deployment tasks.</p></article>
+<article class="card"><div class="icon">🌍</div><h3>AI services</h3><p>Cloud speech recognition, language models and speech generation provide the AI capabilities. The backend—not the robot or public web page—holds provider credentials.</p></article>
+</div>
+<p><a href="hardware.html">Read the hardware guide and connection safety notes →</a></p>
+<div class="warning"><b>Electrical safety:</b> Raspberry Pi GPIO uses 3.3 V and is not 5 V tolerant. Do not connect unverified 5 V signals to GPIO. The Pi has no analogue input, so the MAX9814 and joystick axes need an ADC. Do not power the MG996R servo from a Pi GPIO pin or the Pi's 3.3 V output; use a separately regulated supply and a shared signal reference ground.</div>
+</section>
+
+<section id="webapp"><div class="kicker">07 / Website features</div><h2>What can people do on the web app?</h2><div class="grid">
+<article class="card"><h3>Account and learning profile</h3><p>Create an account, sign in and manage learning preferences where those features are available.</p></article>
+<article class="card"><h3>Connect a robot</h3><p>Start device setup, see whether a linked Pi is online and revoke its access if needed.</p></article>
+<article class="card"><h3>AI settings</h3><p>Configure supported AI providers through the server-side settings flow. Secret keys must never be displayed again or stored in browser storage.</p></article>
+<article class="card"><h3>Learning hub</h3><p>Explore Grade 11–12 subjects, curriculum resources, study materials and practice tools.</p></article>
+<article class="card"><h3>Quiz and progress</h3><p>Use quizzes, server-checked scores and learning progress features already present in the platform.</p></article>
+<article class="card"><h3>General assistant</h3><p>Ask safe everyday questions beyond school subjects, within the account's configured safety and usage settings.</p></article>
+</div></section>
+
+<section id="offline"><div class="kicker">08 / When internet is unavailable</div><h2>What still works offline?</h2><div class="two">
+<article class="card"><span class="status">Local functions</span><h3>Robot controls</h3><p>Local display menus, joystick navigation and other locally programmed hardware actions can continue to work without cloud access.</p></article>
+<article class="card"><span class="status plan">Cloud required</span><h3>Online AI conversation</h3><p>Cloud speech recognition, cloud AI answers and cloud-generated speech need an internet connection. A full local AI fallback is a future option, not a current promise.</p></article>
+</div></section>
+
+<section id="privacy"><div class="kicker">09 / Privacy and safety</div><h2>Your data should be treated carefully</h2><div class="grid">
+<article class="card"><h3>Microphone</h3><p>Listening should be activated intentionally. Raw audio should not be stored permanently by default.</p></article>
+<article class="card"><h3>Camera</h3><p>Capture only when needed. Do not build an automatic photo archive.</p></article>
+<article class="card"><h3>Passwords and keys</h3><p>Wi-Fi passwords are used for setup, not written into logs. AI provider keys remain on the backend.</p></article>
+<article class="card"><h3>Device security</h3><p>Each Pi should have its own revocable device credential. Connections use HTTPS/WSS and access checks.</p></article>
+<article class="card"><h3>Student information</h3><p>Collect only the information needed to provide the chosen service. Account access must be limited to the correct user.</p></article>
+<article class="card"><h3>Responsible answers</h3><p>AI can make mistakes. Important school facts should be checked with reliable sources, teachers and textbooks.</p></article>
+</div></section>
+
+<section id="status"><div class="kicker">10 / Development and launch</div><h2>What is ready, and what comes next?</h2><p class="intro">We will not describe a planned feature as finished. The project is developed in stages, with automated tests and real hardware checks before release.</p>
+<div class="steps">
+<article class="step"><div><span class="status">Existing foundation</span><h3>Web app and backend</h3><p>The repository already contains a FastAPI backend and web pages for accounts, learning content, quizzes and administration. Existing functions are to be preserved while the new architecture is integrated.</p></div></article>
+<article class="step"><div><span class="status progress">Architecture selected</span><h3>Cloud + Raspberry Pi 4</h3><p>Cloud hosting, hybrid Pi/server communication and cloud voice processing are the approved design decisions. The final cloud host and speech providers still need selection and setup.</p></div></article>
+<article class="step"><div><span class="status progress">In development</span><h3>Secure device onboarding and connection</h3><p>BLE provisioning and device authentication are being developed. Actual Bluetooth security, Wi-Fi provisioning, heartbeat and WSS behavior must be verified on the physical Pi.</p></div></article>
+<article class="step"><div><span class="status plan">Next</span><h3>Cloud voice conversation</h3><p>Choose STT, AI and TTS providers, connect them through the backend and test multilingual speech from microphone to speaker.</p></div></article>
+<article class="step"><div><span class="status plan">Next</span><h3>Camera, displays and controls</h3><p>Complete on-demand vision, both LCDs, joystick navigation, audio hardware and optional servo control.</p></div></article>
+<article class="step"><div><span class="status plan">Later</span><h3>Cloud deployment and full release</h3><p>Provision hosting and PostgreSQL, configure secrets and domain, run CI and integration tests, then deploy only after explicit release approval.</p></div></article>
+</div>
+<p class="warning">This page describes the approved design and development plan. It does not mean that cloud hosting, cloud speech services, BLE provisioning or every physical component has already been deployed and verified. Free hosting and AI services may have usage limits, sleeping services or paid quotas.</p>
+</section>
+
+<section><div class="kicker">11 / Frequently asked questions</div><h2>Quick answers</h2><div class="two">
+<article class="card"><h3>Is Deniska only for quizzes?</h3><p>No. It is designed as a general-purpose multilingual assistant. Learning and quizzes are important features, but not its only use.</p></article>
+<article class="card"><h3>Does the Pi run the large AI model?</h3><p>No. The Pi controls the robot. Cloud services perform speech processing and AI inference.</p></article>
+<article class="card"><h3>How do the PC and voice device work together?</h3><p>The website Chat Board and ESP32-S3 use the same authenticated backend and student account. PC messages appear in the browser; device conversations use the microphone and speaker. Both share the AI service.</p></article>
+<article class="card"><h3>Does the robot need an open internet port?</h3><p>No. The Pi connects outward to the cloud using secure HTTPS and WSS.</p></article>
+<article class="card"><h3>Will it work without internet?</h3><p>Local controls can work. Cloud speech and AI conversations need internet unless a local fallback is developed later.</p></article>
+<article class="card"><h3>Will it save every photo or recording?</h3><p>No. The design is on-demand capture and minimal retention, not continuous recording or a permanent media archive.</p></article>
+</div></section>
+<div class="footer">Deniska AI Learning Companion · A cloud-powered assistant with an ESP32-S3 voice device and PC Chat Board · <a href="index.html">Home</a> · <a href="hardware.html">Hardware guide</a> · <a href="learning.html">Learning Hub</a></div>
+</main>
+</body></html>

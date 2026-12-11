@@ -1,0 +1,1 @@
+Update ESP32-CAM guide for local live-only stream

@@ -1,0 +1,24 @@
+{
+  "name": "+2 Science Student Assistant",
+  "short_name": "+2 Science Assistant",
+  "description": "Your personal AI learning companion and study mission planner.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#071321",
+  "theme_color": "#071321",
+  "lang": "ne",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "assets/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

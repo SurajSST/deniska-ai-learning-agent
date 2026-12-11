@@ -1,0 +1,1 @@
+Update ESP32 setup guide to active S3 architecture

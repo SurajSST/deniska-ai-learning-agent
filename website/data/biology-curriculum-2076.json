@@ -1,0 +1,608 @@
+{
+  "title": "Secondary Education Curriculum 2076 — Biology",
+  "publisher": "Government of Nepal, Ministry of Education, Science and Technology, Curriculum Development Centre, Sanothimi, Bhaktapur",
+  "edition": "2076 B.S.",
+  "grades": [
+    11,
+    12
+  ],
+  "subject_codes": {
+    "11": "Bio. 201",
+    "12": "Bio. 202"
+  },
+  "credit_hours": 5,
+  "working_hours": 160,
+  "practical_hours": 32,
+  "source_file": "RS9704_sec 2076 opt 2-biology.pdf",
+  "notice": "This is an original structured study guide and paraphrased outline based on the supplied CDC curriculum document. It is not a verbatim reproduction of the publication. Check the official CDC document for authoritative wording and updates.",
+  "introduction": "The two-year Biology course is designed for students with varied future plans, including higher science study, technical and vocational pathways, and other fields. It develops understanding of biological principles, scientific skills, practical investigation, information handling, and the application of biology in everyday life. It includes grade-level competencies and outcomes, content sequence, practical and project activities, teaching approaches, and assessment.",
+  "level_competencies": [
+    "Explain and investigate natural and biological phenomena using scientific reasoning.",
+    "Use scientific instruments, methods, and apparatus to collect, assess, and communicate information accurately.",
+    "Apply practical and problem-solving skills across biology-related fields such as medicine, veterinary science, food, agriculture, biotechnology, conservation, quarantine, and ecotourism.",
+    "Carry out simple experiments and investigations into biological phenomena.",
+    "Use biological and general scientific knowledge responsibly in natural-resource use, environmental care, indigenous knowledge, social values, and development.",
+    "Understand and develop ideas about biotechnology and the use of technology in the living world."
+  ],
+  "grades_content": {
+    "11": {
+      "part_a_botany": [
+        {
+          "chapter": 1,
+          "title": "Biomolecules and Cell Biology",
+          "hours": 15,
+          "topics": [
+            "Biomolecules: carbohydrates, proteins, lipids, nucleic acids, minerals, enzymes, and water; their basic features and functions.",
+            "Cells: cell concept; prokaryotic and eukaryotic cells; eukaryotic cell composition and the structure and functions of cell wall, cell membrane, mitochondria, plastids, endoplasmic reticulum, Golgi bodies, lysosomes, ribosomes, nucleus, chromosomes, cilia, flagella, and inclusions.",
+            "Cell division: cell cycle; amitosis, mitosis, and meiosis; their significance."
+          ],
+          "outcomes": [
+            "Describe biomolecule structures and functions.",
+            "Compare prokaryotic and eukaryotic cells.",
+            "Explain cell organelles and their functions.",
+            "Analyze the cell cycle and types of cell division and their importance.",
+            "Understand fundamental cellular processes."
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Floral Diversity",
+          "hours": 30,
+          "topics": [
+            "Introduction: three domains of life, binomial nomenclature, five-kingdom classification, and the flora of Nepal and the world.",
+            "Fungi: major groups (phycomycetes, ascomycetes, basidiomycetes, deuteromycetes); Mucor and yeast structure and reproduction; mushrooms, poisonous and non-poisonous forms, and economic importance.",
+            "Lichens: general features and economic importance.",
+            "Algae: green, brown, and red algae; Spirogyra structure and reproduction; economic importance.",
+            "Bryophytes: liverworts, hornworts, and mosses; Marchantia structure and reproduction; economic importance.",
+            "Pteridophytes: characteristics; Dryopteris morphology and reproduction; economic importance.",
+            "Gymnosperms: characteristics; Pinus morphology and reproduction; economic importance.",
+            "Angiosperms: root, stem, leaves, inflorescences, flowers, and fruits; taxonomy, hierarchy, and artificial, natural, and phylogenetic classification; taxonomic descriptions and economic importance of Brassicaceae, Fabaceae, Solanaceae, and Liliaceae."
+          ],
+          "outcomes": [
+            "Explain taxonomy, phylogeny, and classification principles.",
+            "Use sampling and classification approaches in laboratory, field, or simulated work.",
+            "Explain the three domains and classification systems and describe Nepalese flora.",
+            "Classify fungi and algae and describe selected representative organisms.",
+            "Explain the structure, reproduction, and economic importance of selected plant groups.",
+            "Describe angiosperm morphology and the named plant families.",
+            "Assess human effects on plant diversity."
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Introductory Microbiology",
+          "hours": 5,
+          "topics": [
+            "Monera: bacterial cell structure, nutrition, growth, and cyanobacteria.",
+            "Viruses: general features, structure, importance, and bacteriophages.",
+            "Effects and applications of biotechnology in microbiology."
+          ],
+          "outcomes": [
+            "Explain bacterial and cyanobacterial structure, nutrition, and growth.",
+            "Describe viruses and their importance.",
+            "Understand microorganism diversity and relationships.",
+            "Assess environmental effects and ethical issues associated with microorganism use in biotechnology."
+          ]
+        },
+        {
+          "chapter": 4,
+          "title": "Ecology",
+          "hours": 11,
+          "topics": [
+            "Ecosystem ecology: ecology, biotic and abiotic factors, species interactions, pond and forest ecosystems, food chains and webs, trophic levels, ecological pyramids, productivity, carbon and nitrogen cycles, and succession.",
+            "Ecological adaptation: adaptation, hydrophytes, and xerophytes.",
+            "Ecological imbalance: greenhouse effect, climate change, ozone depletion, acid rain, and biological invasion."
+          ],
+          "outcomes": [
+            "Define ecology and ecosystem structure and function.",
+            "Explain food chains, food webs, pyramids, trophic levels, productivity, cycles, and succession.",
+            "Describe adaptations of hydrophytes and xerophytes.",
+            "Explain environmental issues and interactions between organisms and their surroundings.",
+            "Investigate plant roles in ecosystems and human impacts on ecological balance."
+          ]
+        },
+        {
+          "chapter": 5,
+          "title": "Vegetation",
+          "hours": 3,
+          "topics": [
+            "Vegetation types of Nepal.",
+            "In-situ conservation in protected areas and ex-situ conservation through botanical gardens and seed banks.",
+            "Vegetation, natural environments, and human activities."
+          ],
+          "outcomes": [
+            "Describe vegetation types in Nepal.",
+            "Explain in-situ and ex-situ conservation with examples.",
+            "Understand plant structure and function in natural environments."
+          ]
+        }
+      ],
+      "part_b_zoology": [
+        {
+          "chapter": 6,
+          "title": "Introduction to Biology",
+          "hours": 2,
+          "topics": [
+            "Scope and fields of biology; relationships between biology and other sciences."
+          ],
+          "outcomes": [
+            "Describe biology's scope and importance and relate it to other sciences."
+          ]
+        },
+        {
+          "chapter": 7,
+          "title": "Evolutionary Biology",
+          "hours": 15,
+          "topics": [
+            "Origin of life: Oparin–Haldane theory and Miller–Urey experiment.",
+            "Evidence of evolution: morphological, anatomical, paleontological, embryological, and biochemical evidence.",
+            "Evolutionary theories: Lamarckism, Darwinism, and Neo-Darwinism.",
+            "Human evolution: human position in the animal kingdom; comparisons among Old World monkeys, New World monkeys, apes, and humans; evolution from an anthropoid ancestor."
+          ],
+          "outcomes": [
+            "Explain origin-of-life theories.",
+            "Describe evolution and supporting evidence.",
+            "Explain major evolutionary theories.",
+            "Describe the evolution of modern humans from anthropoid ancestors.",
+            "Investigate and evaluate scientific evidence for evolution."
+          ]
+        },
+        {
+          "chapter": 8,
+          "title": "Faunal Diversity",
+          "hours": 34,
+          "topics": [
+            "Protista and Protozoa: classification up to class; Paramecium caudatum, Plasmodium vivax, and P. falciparum—habitat, habits, structure, reproduction, life cycle, and economic importance.",
+            "Animal organization: levels of organization, body plans, symmetry, body cavities, and segmentation.",
+            "Animal phyla: diagnostic features and classification up to class, with examples, of Porifera, Cnidaria (Coelenterata), Platyhelminthes, Aschelminthes/Nemathelminthes, Annelida, Arthropoda, Mollusca, Echinodermata, and Chordata.",
+            "Earthworm (Pheretima posthuma): habitat, external features, digestive, excretory, nervous, and reproductive systems; copulation, cocoon formation, and economic importance.",
+            "Frog (Rana tigrina): habitat, external features, digestive, blood vascular, respiratory, and reproductive systems."
+          ],
+          "outcomes": [
+            "Classify Protozoa and describe selected protozoans.",
+            "Explain animal organization and body plans.",
+            "Identify diagnostic features of major animal phyla.",
+            "Describe morphology, systems, and physiological processes of earthworm and frog.",
+            "Use laboratory or field methods to investigate classification."
+          ]
+        },
+        {
+          "chapter": 9,
+          "title": "Biota and Environment",
+          "hours": 10,
+          "topics": [
+            "Animal adaptations: aquatic (primary and secondary), terrestrial (cursorial, fossorial, and arboreal), and volant adaptations.",
+            "Animal behaviour: reflex action, taxes, dominance, leadership, and migration in fish and birds.",
+            "Environmental pollution: sources, effects, and control of air, water, and soil pollution; pesticide effects."
+          ],
+          "outcomes": [
+            "Explain types of animal adaptation and behaviour.",
+            "Describe fish and bird migration.",
+            "Analyze pollution, its causes and effects, and ways to reduce harm to people and the environment.",
+            "Assess pesticide effects on the environment."
+          ]
+        },
+        {
+          "chapter": 10,
+          "title": "Conservation Biology",
+          "hours": 3,
+          "topics": [
+            "Biodiversity and its conservation; national parks, wildlife reserves, conservation areas, biodiversity hotspots, wetlands, and Ramsar sites.",
+            "Wildlife importance, extinction causes, and conservation strategies.",
+            "IUCN threatened-species categories and endangered species in Nepal."
+          ],
+          "outcomes": [
+            "Explain biodiversity and its role in viable ecosystems.",
+            "Identify causes and effects of extinction.",
+            "Describe conservation approaches in Nepal, including protected areas and wetlands.",
+            "Explain IUCN Red List categories and discuss endangered species in Nepal."
+          ]
+        }
+      ]
+    },
+    "12": {
+      "part_a_botany": [
+        {
+          "chapter": 1,
+          "title": "Plant Anatomy",
+          "hours": 8,
+          "topics": [
+            "Concept of tissues and types of plant tissues: meristematic and permanent tissues.",
+            "Anatomy of monocot and dicot roots, stems, and leaves.",
+            "Secondary growth in dicot stems."
+          ],
+          "outcomes": [
+            "Explain plant tissues and classify them.",
+            "Describe internal anatomy of monocot and dicot organs.",
+            "Explain secondary growth in dicot stems.",
+            "Investigate plant tissue structure, function, and factors affecting growth."
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Plant Physiology",
+          "hours": 20,
+          "topics": [
+            "Water relations: diffusion, osmosis, plasmolysis, ascent of sap, transpiration, and guttation.",
+            "Photosynthesis: significance, pigments, photochemical phase, Calvin–Benson cycle, C3 and C4 plants, photorespiration, and influencing factors.",
+            "Respiration: significance, types, glycolysis, Krebs cycle, electron transport system, and influencing factors.",
+            "Plant hormones: auxins, gibberellins, and cytokinins and their physiological effects.",
+            "Plant growth and movement: germination, dormancy, photoperiodism, vernalization, senescence, tropic and nastic movements."
+          ],
+          "outcomes": [
+            "Describe water-transport and water-relation processes.",
+            "Explain photosynthesis and factors affecting it.",
+            "Explain respiration and its mechanisms and factors.",
+            "Describe roles of major plant hormones.",
+            "Explain seed and plant growth phenomena and plant movements.",
+            "Investigate photosynthesis and respiration and understand energy transformations in metabolism."
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Genetics",
+          "hours": 21,
+          "topics": [
+            "Genetic materials: genetics, DNA and RNA composition, structure and functions, DNA replication, and genetic code.",
+            "Mendelian genetics: terminology, Mendel's experiments and inheritance laws, incomplete dominance, and codominance.",
+            "Linkage and crossing over: complete and incomplete linkage; sex-linked inheritance including colour blindness in humans and eye colour in Drosophila; crossing over and its significance.",
+            "Mutation and polyploidy: gene and chromosomal mutations, positive and negative significance, origin and significance of polyploidy."
+          ],
+          "outcomes": [
+            "Define genetics and genetic material.",
+            "Draw and explain DNA and RNA and describe DNA replication and genetic code.",
+            "Explain Mendelian inheritance and dominance patterns.",
+            "Explain linkage, sex-linked inheritance, and crossing over.",
+            "Describe mutation and polyploidy.",
+            "Solve basic monohybrid and dihybrid problems and evaluate genetic research and its social and ethical implications."
+          ]
+        },
+        {
+          "chapter": 4,
+          "title": "Embryology",
+          "hours": 8,
+          "topics": [
+            "Asexual and sexual reproduction in angiosperms.",
+            "Pollination and fertilization.",
+            "Development of male and female gametophytes.",
+            "Development of dicot and monocot embryos and the concept of endosperm."
+          ],
+          "outcomes": [
+            "Explain reproduction, pollination, and fertilization in angiosperms.",
+            "Describe gametophyte development.",
+            "Explain embryo development in dicots and monocots and the importance of endosperm."
+          ]
+        },
+        {
+          "chapter": 5,
+          "title": "Biotechnology",
+          "hours": 7,
+          "topics": [
+            "Biotechnology and tissue culture.",
+            "Plant breeding and disease-resistant plants.",
+            "Green manure, biofertilizer, and biopesticide.",
+            "Genetic engineering, GMOs and their applications, bioengineering, food safety, and food security."
+          ],
+          "outcomes": [
+            "Define biotechnology and related terms.",
+            "Evaluate social, ethical, and legal issues in genetic research and biotechnology.",
+            "Investigate cell components and their roles.",
+            "Explain molecular genetics and applications of genetic modification in industry and agriculture."
+          ]
+        }
+      ],
+      "part_b_zoology": [
+        {
+          "chapter": 6,
+          "title": "Animal Tissues",
+          "hours": 8,
+          "topics": [
+            "Animal tissues: epithelial, connective, muscular, and nervous tissues; structure, functions, locations, and subtypes."
+          ],
+          "outcomes": [
+            "Describe the four main animal tissue types and connect their structures with their functions.",
+            "Describe the structure and function of nervous tissue, cartilage, bones, striated muscle, and neurons."
+          ]
+        },
+        {
+          "chapter": 7,
+          "title": "Developmental Biology",
+          "hours": 6,
+          "topics": [
+            "Gametogenesis: spermatogenesis and oogenesis.",
+            "Frog development: fertilization and its effects, cleavage, morulation, blastulation, gastrulation, and organogenesis, including formation of notochord, nerve cord, and coelom."
+          ],
+          "outcomes": [
+            "Explain spermatogenesis and oogenesis.",
+            "Describe biochemical changes at frog fertilization.",
+            "Explain frog development through germ-layer formation and the importance of gastrulation and yolk."
+          ]
+        },
+        {
+          "chapter": 8,
+          "title": "Human Biology",
+          "hours": 28,
+          "topics": [
+            "Digestive system: alimentary canal, digestive glands, and digestion.",
+            "Respiratory system: organs, mechanism, gas exchange and transport, and regulation.",
+            "Circulatory system: double circulation, heart structure and function, heartbeat conduction, cardiac cycle and output, major arteries and veins, blood groups, and blood pressure.",
+            "Excretory system: modes of excretion, organs, and urine formation.",
+            "Nervous system: central, peripheral, and autonomic divisions; brain structure and function; nerve impulse conduction.",
+            "Sense organs: eye and ear structure and functions.",
+            "Endocrinology: hypothalamus, pituitary, pineal, thyroid, parathyroid, adrenal, pancreas, and gonads; hormones, functions, and hypo-/hyperactivity disorders.",
+            "Reproductive system: male and female organs, ovarian cycle, and menstrual cycle; coordination of the cycles."
+          ],
+          "outcomes": [
+            "Describe human digestive organs and physiology.",
+            "Explain respiratory organs, gas exchange, gas transport, and respiratory regulation.",
+            "Explain circulation, heart function, blood grouping, and blood pressure.",
+            "Describe excretion and urine formation.",
+            "Explain nervous-system divisions, brain, and nerve impulses.",
+            "Describe eye and ear.",
+            "Compare exocrine and endocrine glands and hormones and enzymes; explain endocrine glands, hormones, and related disorders.",
+            "Describe reproductive organs and ovarian and menstrual cycles.",
+            "Understand interactions among body systems and homeostasis and assess effects of lifestyle, chemicals, environment, and medical technologies."
+          ]
+        },
+        {
+          "chapter": 9,
+          "title": "Human Population and Health Disorders",
+          "hours": 6,
+          "topics": [
+            "Human population growth, causes, growth curve, demographic cycle, and control strategies.",
+            "Common cardiovascular, respiratory, and renal disorders in Nepal.",
+            "Substance misuse involving drugs, alcohol, and smoking.",
+            "Population growth, consumption, technology, and ecological footprint."
+          ],
+          "outcomes": [
+            "Explain causes and patterns of population growth and ways it may be managed.",
+            "Describe the demographic cycle.",
+            "Introduce common cardiovascular, respiratory, and renal disorders in Nepal.",
+            "Explain substance abuse and its effects.",
+            "Relate population growth, consumption, technology, and ecological footprint."
+          ]
+        },
+        {
+          "chapter": 10,
+          "title": "Applied Biology",
+          "hours": 16,
+          "topics": [
+            "Zoology applications: tissue and organ transplantation, IVF, amniocentesis, transgenic animals, poultry farming, and fish farming.",
+            "Microbial risk and hazard groups.",
+            "Selected diseases: typhoid, tuberculosis, HIV infection, cholera, influenza, hepatitis, and candidiasis—causative agents, symptoms, prevention, and control.",
+            "Basic immunology and vaccines.",
+            "Microorganisms in dairy and beverage industries; water contamination, sewage and drinking-water treatment; biocontrol agents and biofertilizers.",
+            "Applications of enzymes and advances in cellular biology; biological molecules and biochemical reactions; social, ethical, and environmental implications of genetic technologies and heredity."
+          ],
+          "outcomes": [
+            "Explain tissue and organ transplantation and selected reproductive technologies.",
+            "Describe genetically modified animals and animal farming prospects in Nepal.",
+            "Classify microorganism risk and hazard groups.",
+            "Describe selected diseases and their prevention and control.",
+            "Explain vaccines and basic immunology.",
+            "Describe industrial and environmental applications of microorganisms.",
+            "Evaluate biotechnology, enzymes, genetic research, and related social, ethical, and environmental issues."
+          ]
+        }
+      ]
+    }
+  },
+  "practical_course": {
+    "hours": 32,
+    "general_skills": [
+      "Collect and identify biological materials.",
+      "Preserve specimens.",
+      "Dissect specimens when appropriate.",
+      "Draw biological figures and prepare charts, models, and slides.",
+      "Handle laboratory equipment and instruments safely and carry out experiments.",
+      "Interpret observations and draw conclusions."
+    ],
+    "minimum_requirement": "Students should complete at least 10 experiments: at least 5 from Botany and 5 from Zoology, with no more than 3 from any one unit. Activities may be selected from the listed examples or designed by the teacher.",
+    "grade_11": {
+      "botany": [
+        "Observe plant-cell diversity and tissues (palisade, guard, parenchyma, collenchyma, sclerenchyma, xylem, and phloem) using temporary or permanent slides.",
+        "Prepare slides to study mitosis in onion root-tip cells.",
+        "Collect, identify, and preserve locally available plants.",
+        "Collect and identify mushrooms and distinguish poisonous from edible examples.",
+        "Study local flowering plants from Solanaceae, Fabaceae, and Liliaceae; dissect flowers and examine floral whorls, anthers, and ovary chambers; compare roots, stems, and leaves.",
+        "Identify different inflorescence types.",
+        "Culture a soil sample and observe microorganisms.",
+        "Study biotic and abiotic components of a pond ecosystem.",
+        "Estimate plant population density using the quadrat method.",
+        "Compare soil samples from at least two sites for texture, moisture, pH, and water-holding capacity and relate findings to local plants.",
+        "Identify specimens including bacteria, Oscillatoria, Spirogyra, Rhizopus, mushroom, yeast, liverwort, moss, fern, pine, monocot, dicot, and lichen."
+      ],
+      "zoology": [
+        "Study parts of a compound microscope.",
+        "Observe fossil evidence of evolution, for example saligram.",
+        "Identify Amoeba, Hydra, liver fluke, Ascaris, leech, earthworm, prawn, silkworm, honeybee, snail, starfish, shark, rohu, frog, lizard, pigeon, and rabbit.",
+        "Dissect and study the alimentary canal of earthworm, frog, and rabbit.",
+        "Study biotic and abiotic components of a nearby pond or ecosystem.",
+        "Explore biodiversity-conservation strategies in the context of Nepal's development."
+      ],
+      "sample_projects": [
+        "Collect cryptogams (algae, bryophytes, and pteridophytes) and study their characteristics.",
+        "Compare morphological adaptations of hydrophytes and xerophytes.",
+        "Report on local and improved crop and vegetable varieties.",
+        "Visit a nearby forest or vegetation area and report on vegetation types.",
+        "Report on the role of botanical gardens in plant conservation in Nepal.",
+        "Survey a biology-related local topic, such as a zoological museum, zoo, protected area, forest, lake, or river, and prepare a report.",
+        "Report on causes and consequences of local environmental pollution.",
+        "Observe mushroom cultivation methods and report on them.",
+        "Research the current status and scope of biotechnology in Nepal using libraries, journals, online sources, and field observations."
+      ]
+    },
+    "grade_12": {
+      "botany": [
+        "Prepare and study transverse sections of primary dicot and monocot roots and stems.",
+        "Prepare a temporary onion-root-tip mount to study mitosis.",
+        "Study osmosis using a potato osmometer.",
+        "Observe plasmolysis in epidermal peels such as Rhoeo leaves.",
+        "Compare stomatal distribution on upper and lower leaf surfaces.",
+        "Compare transpiration rates from upper and lower leaf surfaces.",
+        "Study respiration rates in flower buds, leaf tissue, and germinating seeds.",
+        "Observe experimental demonstrations of anaerobic respiration, phototropism, apical-bud removal, and suction due to transpiration.",
+        "Observe Mendelian inheritance using seeds with different colours or sizes.",
+        "Study imbibition in seeds or raisins.",
+        "Prepare biofertilizer and analyze its significance."
+      ],
+      "zoology": [
+        "Study animal tissue and cell-shape diversity using slides such as squamous epithelium, muscle fibres, and mammalian blood smear.",
+        "Study mitosis in animal cells (grasshopper) using permanent slides.",
+        "Study permanent slides of frog development: fertilized egg, cleavage, blastula, and gastrula.",
+        "Test a sample for starch.",
+        "Test a sample for protein.",
+        "Study how temperature and pH affect salivary amylase activity on starch.",
+        "Test urine for urea, sugar, albumin, and bile salts.",
+        "Test human blood for sugar.",
+        "Study the human skeleton and types of joints.",
+        "Observe external cockroach morphology using models."
+      ],
+      "sample_projects": [
+        "Report on the significance of biology education in industry, medicine, biotechnology, agriculture, and other sectors.",
+        "Report on recent developments in genetics and their implications for human life.",
+        "Construct models of DNA and RNA.",
+        "Observe dominant and recessive human characteristics and prepare a report.",
+        "Measure blood pressure and examine age-related trends.",
+        "Visit a local poultry or fish farm and report on location, methods, and marketing.",
+        "Survey common communicable diseases in the locality and report causes and prevention.",
+        "Report on local migration trends, causes, and consequences.",
+        "Construct functional models of human body systems."
+      ]
+    }
+  },
+  "learning_facilitation": {
+    "principle": "Student-centred learning is emphasized: students should be guided to learn, investigate, and apply ideas rather than merely accumulate information. Self-study and connections beyond the curriculum are encouraged.",
+    "approaches": [
+      {
+        "name": "Conceptual and theoretical learning",
+        "share": "3.5 credit hours",
+        "methods": [
+          "Lecture",
+          "Interaction",
+          "Question and answer",
+          "Demonstration",
+          "ICT-based instruction",
+          "Cooperative learning",
+          "Group discussion",
+          "Debate",
+          "Seminar presentation",
+          "Journal publishing",
+          "Daily assignments"
+        ]
+      },
+      {
+        "name": "Practical, application, and experimental learning",
+        "share": "1 credit hour",
+        "methods": [
+          "Understand the objective",
+          "Become familiar with materials, chemicals, and apparatus",
+          "Learn laboratory procedures and safety",
+          "Perform practical work systematically",
+          "Analyze and interpret results and draw conclusions"
+        ]
+      },
+      {
+        "name": "Project work",
+        "share": "0.5 credit hour in field work",
+        "methods": [
+          "Mini research",
+          "Survey",
+          "Model construction",
+          "Paper-based work",
+          "Ethnoscience study",
+          "Plan, collect information, analyze, interpret, report, and present findings"
+        ]
+      }
+    ],
+    "process_skills": {
+      "basic": [
+        "Observation",
+        "Measurement",
+        "Inference",
+        "Classification",
+        "Prediction",
+        "Communication"
+      ],
+      "integrated": [
+        "Forming testable hypotheses",
+        "Identifying variables",
+        "Defining variables operationally",
+        "Describing relationships between variables",
+        "Designing investigations",
+        "Experimenting",
+        "Collecting qualitative and quantitative data",
+        "Organizing data in tables and graphs",
+        "Analyzing investigations and data",
+        "Understanding cause-and-effect relationships",
+        "Formulating models"
+      ]
+    }
+  },
+  "assessment": {
+    "total_marks": 100,
+    "internal": {
+      "marks": 25,
+      "components": {
+        "practical_and_project_activities": 16,
+        "trimester_examinations": 6,
+        "classroom_participation": 3
+      }
+    },
+    "external": {
+      "marks": 75,
+      "method": "Written theoretical examination based on the CDC specification grid and revised Bloom's taxonomy: remembering, understanding, application, analysis, evaluation, and creation."
+    },
+    "practical_project_rubric": [
+      {
+        "component": "Laboratory experiment",
+        "criteria": [
+          "Correct apparatus setup/preparation (2)",
+          "Observation/experimentation (2)",
+          "Tabulation (1)",
+          "Data processing and analysis (1)",
+          "Conclusion with justification (1)",
+          "Error handling and precautions (1)"
+        ]
+      },
+      {
+        "component": "Viva voce",
+        "criteria": [
+          "Understanding the experiment objective (1)",
+          "Apparatus-handling skills (1)",
+          "Overall impression (1)"
+        ]
+      },
+      {
+        "component": "Practical records and attendance",
+        "criteria": [
+          "Records: number and quality (2)"
+        ]
+      },
+      {
+        "component": "Project work",
+        "criteria": [
+          "Report: background, objective, methodology, findings, conclusion (2)",
+          "Presentation (1)"
+        ]
+      }
+    ],
+    "formative_methods": [
+      "Class tests",
+      "Unit tests",
+      "Oral question-answer",
+      "Home assignments",
+      "Regular feedback to students, teachers, and parents or guardians"
+    ],
+    "notes": [
+      "Theory and practical learning are evaluated separately.",
+      "Summative assessment includes theoretical and practical examinations and research or innovative work.",
+      "Practical assessment considers both the work produced and the student's skills in using apparatus.",
+      "Project work may be individual or group-based; each group member should submit a personal reflection, and project records must be attested by an external supervisor."
+    ]
+  },
+  "source_url": "https://moecdc.gov.np/storage/gallery/1672125632.pdf",
+  "source_catalogue_url": "https://lib.moecdc.gov.np/catalog/opac_css/index.php?id=12079&lvl=notice_display",
+  "source_verified_on": "2026-11-26",
+  "source_verification": "Checked against the official CDC Secondary Education Curriculum 2076 (Biology), Grades 11 and 12. The curriculum specifies subject codes Bio.201 and Bio.202, 5 credit hours, 160 working hours, and a 32-hour practical course. The unit titles and working-hour allocations in this study guide follow the CDC scope-and-sequence table. This does not verify the separate textbook table of contents or any later curriculum revision."
+}
