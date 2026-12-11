@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import io
 import math
 import re
@@ -18,7 +19,8 @@ from backend.app.providers.openai_compatible import ProviderRequestError
 
 
 CLOUDFLARE_WHISPER_MODEL = "@cf/openai/whisper-large-v3-turbo"
-CLOUDFLARE_CHAT_MODEL = "@cf/qwen/qwen3-30b-a3b-fp8"
+# qwen3-30b-a3b-fp8 was retired by Cloudflare on 2026-11-20 (HTTP 410).
+CLOUDFLARE_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 # Used when no Azure key is set. English only: Workers AI has no Nepali TTS voice.
 CLOUDFLARE_TTS_MODEL = "@cf/deepgram/aura-1"
 MAX_TURN_SECONDS = 12
@@ -190,7 +192,8 @@ class CloudflareAzureVoiceProvider:
     async def transcribe(self, client: httpx.AsyncClient, pcm16: bytes) -> str:
         wav_audio = pcm_to_wav(pcm16)
         payload = {
-            "audio": list(wav_audio),
+            # whisper-large-v3-turbo only accepts base64 text (a byte list is HTTP 400).
+            "audio": base64.b64encode(wav_audio).decode("ascii"),
             "task": "transcribe",
         }
         try:

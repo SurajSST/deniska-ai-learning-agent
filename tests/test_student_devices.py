@@ -216,7 +216,7 @@ def test_student_can_pair_esp32_s3_over_encrypted_ble_and_register(monkeypatch):
             monkeypatch.setattr(settings, "live_voice_free_tier_confirmed", True)
             monkeypatch.setattr(settings, "live_voice_student_terms_confirmed", True)
             monkeypatch.setattr(settings, "live_voice_provider", "cloudflare_azure")
-            monkeypatch.setattr(settings, "live_voice_model", "@cf/qwen/qwen3-30b-a3b-fp8")
+            monkeypatch.setattr(settings, "live_voice_model", "@cf/meta/llama-3.3-70b-instruct-fp8-fast")
             monkeypatch.setattr(settings, "live_voice_cloudflare_account_id", "a" * 32)
             monkeypatch.setattr(settings, "live_voice_cloudflare_api_token", SecretStr("test-cf"))
             monkeypatch.setattr(settings, "live_voice_azure_speech_key", SecretStr("test-az"))

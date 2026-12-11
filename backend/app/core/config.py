@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     live_voice_free_tier_confirmed: bool = False
     live_voice_student_terms_confirmed: bool = False
     live_voice_provider: str = "disabled"
-    live_voice_model: str = "@cf/qwen/qwen3-30b-a3b-fp8"
+    live_voice_model: str = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
     live_voice_cloudflare_account_id: str | None = None
     live_voice_cloudflare_api_token: SecretStr | None = None
     live_voice_azure_speech_key: SecretStr | None = None

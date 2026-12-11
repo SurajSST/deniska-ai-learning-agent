@@ -1,3 +1,4 @@
+import base64
 import asyncio
 import json
 import struct
@@ -43,7 +44,7 @@ def test_server_vad_finishes_a_turn_after_silence():
 
 def test_full_bilingual_turn_uses_mocked_cloudflare_and_azure(monkeypatch):
     monkeypatch.setattr(settings, "live_voice_student_terms_confirmed", True)
-    monkeypatch.setattr(settings, "live_voice_model", "@cf/qwen/qwen3-30b-a3b-fp8")
+    monkeypatch.setattr(settings, "live_voice_model", "@cf/meta/llama-3.3-70b-instruct-fp8-fast")
     monkeypatch.setattr(settings, "live_voice_cloudflare_account_id", "a" * 32)
     monkeypatch.setattr(settings, "live_voice_cloudflare_api_token", SecretStr("test-cloudflare"))
     monkeypatch.setattr(settings, "live_voice_azure_speech_key", SecretStr("test-azure"))
@@ -56,7 +57,7 @@ def test_full_bilingual_turn_uses_mocked_cloudflare_and_azure(monkeypatch):
         requests_seen.append(request.url.path)
         if "/ai/run/@cf/openai/whisper-large-v3-turbo" in request.url.path:
             payload = json.loads(request.content)
-            assert payload["audio"][:4] == [82, 73, 70, 70]
+            assert base64.b64decode(payload["audio"])[:4] == b"RIFF"
             return httpx.Response(200, json={"success": True, "result": {"text": "नमस्ते"}})
         if request.url.path.endswith("/ai/v1/chat/completions"):
             return httpx.Response(
@@ -101,7 +102,7 @@ def test_full_bilingual_turn_uses_mocked_cloudflare_and_azure(monkeypatch):
 
 def test_cloudflare_only_turn_speaks_english_without_azure(monkeypatch):
     monkeypatch.setattr(settings, "live_voice_student_terms_confirmed", True)
-    monkeypatch.setattr(settings, "live_voice_model", "@cf/qwen/qwen3-30b-a3b-fp8")
+    monkeypatch.setattr(settings, "live_voice_model", "@cf/meta/llama-3.3-70b-instruct-fp8-fast")
     monkeypatch.setattr(settings, "live_voice_cloudflare_account_id", "a" * 32)
     monkeypatch.setattr(settings, "live_voice_cloudflare_api_token", SecretStr("test-cloudflare"))
     monkeypatch.setattr(settings, "live_voice_azure_speech_key", None)
