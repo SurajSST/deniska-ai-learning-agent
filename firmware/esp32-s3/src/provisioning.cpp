@@ -628,6 +628,7 @@ void update() {
 }
 
 bool ready() { return WiFi.status() == WL_CONNECTED && clockReady && !token.isEmpty(); }
+bool online() { return WiFi.status() == WL_CONNECTED && clockReady; }
 const String& wifiSsid() { return ssid; }
 const String& wifiPassword() { return password; }
 const String& deviceId() { return device; }

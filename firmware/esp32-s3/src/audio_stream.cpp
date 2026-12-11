@@ -33,6 +33,7 @@ String currentToken;
 bool micReady = false;
 bool speakerReady = false;
 bool socketConnected = false;
+uint32_t socketDisconnects = 0;
 bool socketStarted = false;
 bool activeRequested = false;
 bool micDriverInstalled = false;
@@ -211,6 +212,7 @@ void onSocketEvent(WStype_t type, uint8_t* payload, size_t length) {
         Serial.println("Live voice WebSocket connected.");
     } else if (type == WStype_DISCONNECTED) {
         socketConnected = false;
+        ++socketDisconnects;
         assistantSpeaking = false;
         micIgnoreUntil = 0;
         clearRingBuffer();
@@ -582,4 +584,5 @@ void update(bool provisioned, const String& deviceToken, bool sessionActive) {
 const char* microphoneStatus() { return micReady ? "ready" : "standby"; }
 const char* speakerStatus() { return speakerReady ? "ready" : "standby"; }
 const char* streamStatus() { return socketConnected ? "sending" : (activeRequested ? "connecting" : "idle"); }
+uint32_t disconnectCount() { return socketDisconnects; }
 } // namespace DeniskaAudio

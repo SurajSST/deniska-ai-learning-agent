@@ -8,4 +8,6 @@ void update(bool provisioned, const String& deviceToken, bool sessionActive);
 const char* microphoneStatus();
 const char* speakerStatus();
 const char* streamStatus();
+// Increments on every WebSocket close or failed connect.
+uint32_t disconnectCount();
 }

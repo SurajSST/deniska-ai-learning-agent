@@ -36,6 +36,16 @@ constexpr unsigned long CAMERA_CREDENTIAL_PUSH_MS = 10000;
 constexpr unsigned long COMMAND_POLL_INTERVAL_MS = 3000;
 unsigned long lastCameraCredentialPushAt = 0;
 volatile bool liveSessionActive = false;
+
+// Account-free voice: the on-board BOOT button (GPIO0, active low) starts and
+// stops a session. GPIO0 is only a strapping pin at reset, so it is free after boot.
+constexpr uint8_t VOICE_BUTTON_PIN = 0;
+constexpr unsigned long VOICE_BUTTON_DEBOUNCE_MS = 50;
+// Safety stop slightly past the server's 120 s session cap.
+constexpr unsigned long LOCAL_VOICE_MAX_MS = 130000;
+bool localVoiceActive = false;
+unsigned long localVoiceStartedAt = 0;
+uint32_t localVoiceDisconnects = 0;
 String cameraStatus = "waiting_for_cam";
 String cameraIp;
 bool cameraWifiConnected = false;
@@ -464,6 +474,46 @@ void handleSerialCommands() {
         }
     }
 }
+// Token voice should use: the paired device token, else the optional shared key.
+String voiceToken() {
+    if (DeniskaProvisioning::ready()) return DeniskaProvisioning::deviceToken();
+#ifdef DENISKA_SHARED_DEVICE_TOKEN
+    if (DeniskaProvisioning::online()) return String(DENISKA_SHARED_DEVICE_TOKEN);
+#endif
+    return String();
+}
+
+void updateVoiceButton(bool canTalk) {
+    static bool lastLevel = HIGH;
+    static unsigned long lastChangeAt = 0;
+    const bool level = digitalRead(VOICE_BUTTON_PIN);
+    const unsigned long now = millis();
+    if (level != lastLevel && now - lastChangeAt >= VOICE_BUTTON_DEBOUNCE_MS) {
+        lastChangeAt = now;
+        lastLevel = level;
+        if (level == LOW) {  // pressed
+            if (localVoiceActive) {
+                localVoiceActive = false;
+                Serial.println("Voice button: session stopped.");
+            } else if (!canTalk) {
+                Serial.println("Voice button: not online, or not paired and no shared key in secrets.h.");
+            } else {
+                localVoiceActive = true;
+                localVoiceStartedAt = now;
+                localVoiceDisconnects = DeniskaAudio::disconnectCount();
+                Serial.println("Voice button: session started. Press again to stop.");
+            }
+        }
+    }
+    // A button session ends when the server closes it (time/turn/daily limit or a
+    // failed connect) so the audio code never loops reconnecting on its own.
+    if (localVoiceActive &&
+        (DeniskaAudio::disconnectCount() != localVoiceDisconnects ||
+         now - localVoiceStartedAt >= LOCAL_VOICE_MAX_MS || !canTalk)) {
+        localVoiceActive = false;
+        Serial.println("Voice button: session ended.");
+    }
+}
 } // namespace
 
 void setup() {
@@ -472,6 +522,7 @@ void setup() {
     Serial.printf("\nDeniska AI Learning Companion - ESP32-S3 client %s\n", FIRMWARE_VERSION);
     Serial.println("INMP441/MAX98357A I2S audio path initializing.");
     DeniskaPeripherals::begin();
+    pinMode(VOICE_BUTTON_PIN, INPUT_PULLUP);
     DeniskaAudio::begin(DENISKA_API_BASE_URL);
     Serial1.begin(115200, SERIAL_8N1, DENISKA_CAM_UART_RX_PIN, DENISKA_CAM_UART_TX_PIN);
     Serial.printf("Camera UART bridge ready (S3 TX GPIO%d / RX GPIO%d to CAM U0R/U0T).\n",
@@ -502,7 +553,10 @@ void loop() {
         lastCameraCredentialPushAt = now;
         syncCameraCredentials();
     }
-    DeniskaAudio::update(DeniskaProvisioning::ready(), DeniskaProvisioning::deviceToken(), liveSessionActive);
+    const String token = voiceToken();
+    const bool canTalk = token.length() > 0;
+    updateVoiceButton(canTalk);
+    DeniskaAudio::update(canTalk, token, liveSessionActive || localVoiceActive);
     publishNetworkSnapshot();
     delay(10);
 }
