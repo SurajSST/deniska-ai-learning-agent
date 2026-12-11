@@ -1,5 +1,5 @@
-const CACHE_NAME = "deniska-student-app-v4";
-const CORE = ["./","./learning.html","./student-space.html","./student-games.html","./chat.html",
+const CACHE_NAME = "deniska-student-app-v5";
+const CORE = ["./","./learning.html","./learning.css","./student-space.html","./student-games.html","./chat.html",
   "./ai-agents.html","./study-tools.html","./devices.html","./quiz-game.html","./manifest.json","./pwa.js","./assets/app-icon.svg"];
 
 self.addEventListener("install", event => {
@@ -7,7 +7,7 @@ self.addEventListener("install", event => {
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(key => key.startsWith("deniska-learning-") && key !== CACHE_NAME).map(key => caches.delete(key))
+    keys.filter(key => key.startsWith("deniska-") && key !== CACHE_NAME).map(key => caches.delete(key))
   )).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", event => {
@@ -30,9 +30,10 @@ self.addEventListener("fetch", event => {
   })));
 });
 self.addEventListener("notificationclick", event => {
+  const targetUrl = (event.notification.data && event.notification.data.url) || "./student-space.html";
   event.notification.close();
   event.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(windows => {
     for (const client of windows) if ("focus" in client) return client.focus();
-    return clients.openWindow("./student-space.html");
+    return clients.openWindow(targetUrl);
   }));
 });

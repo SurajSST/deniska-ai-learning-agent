@@ -3,7 +3,12 @@
 #include <HTTPClient.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
+#include <cstring>
 #include <esp_system.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/queue.h>
+#include <freertos/semphr.h>
+#include <freertos/task.h>
 
 #include "secrets.h"
 #include "peripherals.h"
@@ -30,16 +35,44 @@ constexpr unsigned long SESSION_POLL_INTERVAL_MS = 5000;
 constexpr unsigned long CAMERA_CREDENTIAL_PUSH_MS = 10000;
 constexpr unsigned long COMMAND_POLL_INTERVAL_MS = 3000;
 unsigned long lastCameraCredentialPushAt = 0;
-unsigned long lastCommandPollAt = 0;
-unsigned long lastHeartbeatAt = 0;
-unsigned long lastSessionPollAt = 0;
-bool liveSessionActive = false;
+volatile bool liveSessionActive = false;
 String cameraStatus = "waiting_for_cam";
 String cameraIp;
 bool cameraWifiConnected = false;
 bool cameraEnabled = false;
 bool cameraServerConnected = false;
 uint32_t cameraAckSequence = 0;
+
+struct NetworkSnapshot {
+    bool ready;
+    char deviceId[40];
+    char deviceToken[128];
+    int rssi;
+    char micStatus[16];
+    char spkStatus[16];
+    char streamStatus[16];
+    char camStatus[24];
+    bool camWifiConnected;
+    bool camEnabled;
+    bool camServerConnected;
+};
+
+struct QueuedCommand {
+    char commandId[40];
+    char name[32];
+    char line1[84];
+    char line2[84];
+};
+
+struct QueuedAck {
+    char commandId[40];
+    char body[512];
+};
+
+NetworkSnapshot netSnapshot = {};
+SemaphoreHandle_t netMutex = nullptr;
+QueueHandle_t incomingCmdQueue = nullptr;
+QueueHandle_t outgoingAckQueue = nullptr;
 
 String sessionStateUrl() {
     String base = DENISKA_API_BASE_URL;
@@ -136,14 +169,14 @@ void syncCameraCredentials() {
     Serial1.println(line);
 }
 
-void pollSessionState() {
-    if (!DeniskaProvisioning::ready()) return;
+void pollSessionState(const char* deviceToken) {
+    if (!deviceToken || !deviceToken[0]) return;
     WiFiClientSecure network;
     network.setCACert(DENISKA_SERVER_ROOT_CA);
     HTTPClient http;
     if (!http.begin(network, sessionStateUrl())) return;
     http.setTimeout(3000);
-    http.addHeader("X-Device-Token", DeniskaProvisioning::deviceToken());
+    http.addHeader("X-Device-Token", deviceToken);
     const int statusCode = http.GET();
     if (statusCode == 200) {
         JsonDocument response;
@@ -156,28 +189,42 @@ void pollSessionState() {
     http.end();
 }
 
-void acknowledgeCommand(const String& commandId, bool success, JsonDocument& result) {
-    if (commandId.isEmpty()) return;
+void postCommandAck(const char* deviceToken, const QueuedAck& ack) {
+    if (!deviceToken || !deviceToken[0] || !ack.commandId[0]) return;
     WiFiClientSecure network;
     network.setCACert(DENISKA_SERVER_ROOT_CA);
     HTTPClient http;
-    if (!http.begin(network, commandAckUrl(commandId))) return;
+    if (!http.begin(network, commandAckUrl(String(ack.commandId)))) return;
     http.setTimeout(4000);
     http.addHeader("Content-Type", "application/json");
-    http.addHeader("X-Device-Token", DeniskaProvisioning::deviceToken());
+    http.addHeader("X-Device-Token", deviceToken);
+    const int code = http.POST(reinterpret_cast<const uint8_t*>(ack.body), strlen(ack.body));
+    Serial.printf("Remote command acknowledgement: HTTP %d\n", code);
+    http.end();
+}
+
+void queueCommandAck(const char* commandId, bool success, JsonDocument& result) {
+    if (!commandId || !commandId[0] || !outgoingAckQueue) return;
+    QueuedAck queued = {};
+    strlcpy(queued.commandId, commandId, sizeof(queued.commandId));
     JsonDocument ack;
     ack["status"] = success ? "completed" : "failed";
     ack["result"] = result.as<JsonVariant>();
     String body;
     serializeJson(ack, body);
-    const int code = http.POST(body);
-    Serial.printf("Remote command acknowledgement: HTTP %d\n", code);
-    http.end();
+    if (body.length() >= sizeof(queued.body)) {
+        JsonDocument minimal;
+        minimal["status"] = success ? "completed" : "failed";
+        minimal["result"]["note"] = "Result truncated";
+        body = "";
+        serializeJson(minimal, body);
+    }
+    strlcpy(queued.body, body.c_str(), sizeof(queued.body));
+    xQueueSend(outgoingAckQueue, &queued, pdMS_TO_TICKS(50));
 }
 
-void executeRemoteCommand(JsonObject command) {
-    const String commandId = command["command_id"] | "";
-    const char* name = command["command"] | "";
+void executeRemoteCommand(const QueuedCommand& command) {
+    const char* name = command.name;
     JsonDocument result;
     bool success = true;
 
@@ -194,10 +241,7 @@ void executeRemoteCommand(JsonObject command) {
         result["session_active"] = strcmp(name, "start_voice") == 0;
         result["note"] = "Voice session state is controlled by the authenticated server.";
     } else if (strcmp(name, "lcd_message") == 0) {
-        JsonObject payload = command["payload"].as<JsonObject>();
-        const String line1 = payload["line1"] | "";
-        const String line2 = payload["line2"] | "";
-        DeniskaPeripherals::setStatus(line1.c_str(), line2.c_str());
+        DeniskaPeripherals::setStatus(command.line1, command.line2);
         result["display_request_accepted"] = true;
     } else if (strcmp(name, "camera_start") == 0 ||
                strcmp(name, "camera_stop") == 0 ||
@@ -230,23 +274,33 @@ void executeRemoteCommand(JsonObject command) {
     }
 
     Serial.printf("Remote command %s: %s\n", name, success ? "accepted" : "rejected");
-    acknowledgeCommand(commandId, success, result);
+    queueCommandAck(command.commandId, success, result);
 }
 
-void pollRemoteCommands() {
-    if (!DeniskaProvisioning::ready() || WiFi.status() != WL_CONNECTED) return;
+void pollRemoteCommands(const char* deviceToken) {
+    if (!deviceToken || !deviceToken[0] || !incomingCmdQueue) return;
     WiFiClientSecure network;
     network.setCACert(DENISKA_SERVER_ROOT_CA);
     HTTPClient http;
     if (!http.begin(network, commandQueueUrl())) return;
     http.setTimeout(4000);
-    http.addHeader("X-Device-Token", DeniskaProvisioning::deviceToken());
+    http.addHeader("X-Device-Token", deviceToken);
     const int code = http.GET();
     if (code == 200) {
         JsonDocument response;
         if (!deserializeJson(response, http.getString())) {
             JsonArray commands = response["commands"].as<JsonArray>();
-            for (JsonObject command : commands) executeRemoteCommand(command);
+            for (JsonObject command : commands) {
+                QueuedCommand item = {};
+                strlcpy(item.commandId, command["command_id"] | "", sizeof(item.commandId));
+                strlcpy(item.name, command["command"] | "", sizeof(item.name));
+                JsonObject payload = command["payload"].as<JsonObject>();
+                strlcpy(item.line1, payload["line1"] | "", sizeof(item.line1));
+                strlcpy(item.line2, payload["line2"] | "", sizeof(item.line2));
+                if (item.commandId[0]) {
+                    xQueueSend(incomingCmdQueue, &item, 0);
+                }
+            }
         }
     } else if (code > 0) {
         Serial.printf("Remote command poll: HTTP %d\n", code);
@@ -254,38 +308,94 @@ void pollRemoteCommands() {
     http.end();
 }
 
-void sendHeartbeat() {
-    if (!DeniskaProvisioning::ready()) return;
+void sendHeartbeat(const NetworkSnapshot& snap) {
+    if (!snap.ready || !snap.deviceId[0] || !snap.deviceToken[0]) return;
     WiFiClientSecure network;
     network.setCACert(DENISKA_SERVER_ROOT_CA);
     HTTPClient http;
     if (!http.begin(network, heartbeatUrl())) return;
     http.setTimeout(5000);
     http.addHeader("Content-Type", "application/json");
-    http.addHeader("X-Device-Token", DeniskaProvisioning::deviceToken());
+    http.addHeader("X-Device-Token", snap.deviceToken);
     JsonDocument payload;
-    payload["device_id"] = DeniskaProvisioning::deviceId();
+    payload["device_id"] = snap.deviceId;
     payload["request_id"] = makeRequestId();
     payload["firmware_version"] = FIRMWARE_VERSION;
-    payload["wifi_rssi"] = WiFi.RSSI();
-    payload["microphone_status"] = DeniskaAudio::microphoneStatus();
-    payload["speaker_status"] = DeniskaAudio::speakerStatus();
+    payload["wifi_rssi"] = snap.rssi;
+    payload["microphone_status"] = snap.micStatus;
+    payload["speaker_status"] = snap.spkStatus;
     const char* reportedCameraStatus = "unknown";
-    if (cameraStatus == "disabled") reportedCameraStatus = "disabled";
-    else if (cameraStatus == "error") reportedCameraStatus = "error";
-    else if (cameraEnabled && cameraWifiConnected)
-        reportedCameraStatus = cameraServerConnected ? "streaming" : "ready";
-    else if (!cameraWifiConnected && cameraStatus != "waiting_for_cam")
+    if (strcmp(snap.camStatus, "disabled") == 0) reportedCameraStatus = "disabled";
+    else if (strcmp(snap.camStatus, "error") == 0) reportedCameraStatus = "error";
+    else if (snap.camEnabled && snap.camWifiConnected)
+        reportedCameraStatus = snap.camServerConnected ? "streaming" : "ready";
+    else if (!snap.camWifiConnected && strcmp(snap.camStatus, "waiting_for_cam") != 0)
         reportedCameraStatus = "offline";
     payload["camera_status"] = reportedCameraStatus;
-    payload["camera_enabled"] = cameraEnabled;
-    payload["camera_server_connected"] = cameraServerConnected;
-    payload["audio_stream_status"] = DeniskaAudio::streamStatus();
+    payload["camera_enabled"] = snap.camEnabled;
+    payload["camera_server_connected"] = snap.camServerConnected;
+    payload["audio_stream_status"] = snap.streamStatus;
     String body;
     serializeJson(payload, body);
     const int statusCode = http.POST(body);
     Serial.printf("Owned-device heartbeat: HTTP %d\n", statusCode);
     http.end();
+}
+
+void publishNetworkSnapshot() {
+    if (!netMutex || xSemaphoreTake(netMutex, pdMS_TO_TICKS(5)) != pdTRUE) return;
+    netSnapshot.ready = DeniskaProvisioning::ready();
+    if (netSnapshot.ready) {
+        strlcpy(netSnapshot.deviceId, DeniskaProvisioning::deviceId().c_str(), sizeof(netSnapshot.deviceId));
+        strlcpy(netSnapshot.deviceToken, DeniskaProvisioning::deviceToken().c_str(), sizeof(netSnapshot.deviceToken));
+        netSnapshot.rssi = WiFi.RSSI();
+        strlcpy(netSnapshot.micStatus, DeniskaAudio::microphoneStatus(), sizeof(netSnapshot.micStatus));
+        strlcpy(netSnapshot.spkStatus, DeniskaAudio::speakerStatus(), sizeof(netSnapshot.spkStatus));
+        strlcpy(netSnapshot.streamStatus, DeniskaAudio::streamStatus(), sizeof(netSnapshot.streamStatus));
+        strlcpy(netSnapshot.camStatus, cameraStatus.c_str(), sizeof(netSnapshot.camStatus));
+        netSnapshot.camWifiConnected = cameraWifiConnected;
+        netSnapshot.camEnabled = cameraEnabled;
+        netSnapshot.camServerConnected = cameraServerConnected;
+    } else {
+        netSnapshot.deviceId[0] = '\0';
+        netSnapshot.deviceToken[0] = '\0';
+    }
+    xSemaphoreGive(netMutex);
+}
+
+void networkWorkerTask(void*) {
+    unsigned long lastSessionPollAt = 0;
+    unsigned long lastCommandPollAt = 0;
+    unsigned long lastHeartbeatAt = 0;
+    while (true) {
+        NetworkSnapshot snap = {};
+        if (netMutex && xSemaphoreTake(netMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
+            snap = netSnapshot;
+            xSemaphoreGive(netMutex);
+        }
+        if (!snap.ready) {
+            vTaskDelay(pdMS_TO_TICKS(250));
+            continue;
+        }
+        QueuedAck ack = {};
+        while (outgoingAckQueue && xQueueReceive(outgoingAckQueue, &ack, 0) == pdTRUE) {
+            postCommandAck(snap.deviceToken, ack);
+        }
+        const unsigned long now = millis();
+        if (lastSessionPollAt == 0 || now - lastSessionPollAt >= SESSION_POLL_INTERVAL_MS) {
+            lastSessionPollAt = now;
+            pollSessionState(snap.deviceToken);
+        }
+        if (lastCommandPollAt == 0 || now - lastCommandPollAt >= COMMAND_POLL_INTERVAL_MS) {
+            lastCommandPollAt = now;
+            pollRemoteCommands(snap.deviceToken);
+        }
+        if (lastHeartbeatAt == 0 || now - lastHeartbeatAt >= HEARTBEAT_INTERVAL_MS) {
+            lastHeartbeatAt = now;
+            sendHeartbeat(snap);
+        }
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
 }
 
 void processSerialCommand(const char* command) {
@@ -364,8 +474,13 @@ void setup() {
     DeniskaPeripherals::begin();
     DeniskaAudio::begin(DENISKA_API_BASE_URL);
     Serial1.begin(115200, SERIAL_8N1, DENISKA_CAM_UART_RX_PIN, DENISKA_CAM_UART_TX_PIN);
-    Serial.println("Camera UART bridge ready (S3 TX GPIO1 / RX GPIO2 to CAM U0R/U0T).");
+    Serial.printf("Camera UART bridge ready (S3 TX GPIO%d / RX GPIO%d to CAM U0R/U0T).\n",
+                  DENISKA_CAM_UART_TX_PIN, DENISKA_CAM_UART_RX_PIN);
     DeniskaProvisioning::begin(DENISKA_API_BASE_URL);
+    netMutex = xSemaphoreCreateMutex();
+    incomingCmdQueue = xQueueCreate(8, sizeof(QueuedCommand));
+    outgoingAckQueue = xQueueCreate(8, sizeof(QueuedAck));
+    xTaskCreatePinnedToCore(networkWorkerTask, "deniska_net", 10240, nullptr, 1, nullptr, 0);
     // Push saved camera Wi-Fi/server setup before the local greeting playback.
     // The greeting data and speaker configuration are unchanged; this prevents
     // its blocking playback from delaying camera network setup after boot.
@@ -378,26 +493,16 @@ void loop() {
     DeniskaPeripherals::update();
     handleSerialCommands();
     handleCameraUartMessages();
-    const unsigned long now = millis();
-    if (DeniskaProvisioning::ready() &&
-        (lastSessionPollAt == 0 || now - lastSessionPollAt >= SESSION_POLL_INTERVAL_MS)) {
-        lastSessionPollAt = now;
-        pollSessionState();
+    QueuedCommand cmd = {};
+    while (incomingCmdQueue && xQueueReceive(incomingCmdQueue, &cmd, 0) == pdTRUE) {
+        executeRemoteCommand(cmd);
     }
+    const unsigned long now = millis();
     if (lastCameraCredentialPushAt == 0 || now - lastCameraCredentialPushAt >= CAMERA_CREDENTIAL_PUSH_MS) {
         lastCameraCredentialPushAt = now;
         syncCameraCredentials();
     }
     DeniskaAudio::update(DeniskaProvisioning::ready(), DeniskaProvisioning::deviceToken(), liveSessionActive);
-    if (DeniskaProvisioning::ready() &&
-        (lastCommandPollAt == 0 || now - lastCommandPollAt >= COMMAND_POLL_INTERVAL_MS)) {
-        lastCommandPollAt = now;
-        pollRemoteCommands();
-    }
-    if (DeniskaProvisioning::ready() &&
-        (lastHeartbeatAt == 0 || now - lastHeartbeatAt >= HEARTBEAT_INTERVAL_MS)) {
-        lastHeartbeatAt = now;
-        sendHeartbeat();
-    }
+    publishNetworkSnapshot();
     delay(10);
 }

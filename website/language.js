@@ -5,7 +5,7 @@ const translations={
 const reverse=Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a]));
 const key='deniska_language_v1';
 function apply(lang){document.documentElement.lang=lang==='ne'?'ne':'en';document.documentElement.dataset.language=lang;
-const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(!n.nodeValue.trim()||n.parentElement.closest('script,style,button[data-lang-control],.deniska-language-menu'))continue;let value=n.nodeValue;const dict=lang==='ne'?translations:reverse;for(const [from,to] of Object.entries(dict).sort((a,b)=>b[0].length-a[0].length))value=value.split(from).join(to);n.nodeValue=value}
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(!n.nodeValue.trim()||n.parentElement.closest('script,style,button[data-lang-control],.deniska-language-menu'))continue;let value=n.nodeValue;const dict=lang==='ne'?translations:reverse;for(const [from,to] of Object.entries(dict).sort((a,b)=>b[0].length-a[0].length)){const esc=from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const pre=/^[A-Za-z0-9]/.test(from)?'\\b':'';const suf=/[A-Za-z0-9]$/.test(from)?'\\b':'';value=value.replace(new RegExp(pre+esc+suf,'g'),()=>to)}n.nodeValue=value}
 document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(lang==='ne'&&translations[k])el.textContent=translations[k];else if(lang==='en'&&reverse[k])el.textContent=reverse[k]});
 try{localStorage.setItem(key,lang)}catch{}
 }

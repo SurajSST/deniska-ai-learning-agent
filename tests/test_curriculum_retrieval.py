@@ -182,3 +182,36 @@ def test_selected_lesson_context_rejects_passage_from_another_node(db):
     ))
     db.flush()
     assert get_verified_lesson_context(db, node_id=node.id) is None
+
+
+def test_search_filters_grade_and_subject_in_sql_and_escapes_wildcards(db):
+    from backend.app.students.models import CurriculumPassage
+
+    source, node11 = make_source(db)
+    node12 = CurriculumNode(
+        source_id=source.id, node_code="PHY-12", node_type="topic",
+        title="Optics", grade_level=12, subject_code="PHY",
+        verification_status="verified",
+    )
+    db.add(node12)
+    db.flush()
+    p1 = CurriculumPassage(
+        source_id=source.id, node_id=node11.id, page_start=1, page_end=1,
+        section_label="S1", language="en", content_text="Wave optics and cell mechanics.",
+        content_sha256="p1-hash", verification_status="verified",
+    )
+    p2 = CurriculumPassage(
+        source_id=source.id, node_id=node12.id, page_start=2, page_end=2,
+        section_label="S2", language="en", content_text="Wave interference in thin films.",
+        content_sha256="p2-hash", verification_status="verified",
+    )
+    db.add_all([p1, p2])
+    db.flush()
+
+    filtered = search_verified_curriculum(db, query="wave", grade_level=12, subject_code="PHY", limit=1)
+    assert filtered["status"] == "verified_results"
+    assert len(filtered["results"]) == 1
+    assert filtered["results"][0]["subject_code"] == "PHY"
+
+    wildcard = search_verified_curriculum(db, query="____")
+    assert wildcard["status"] == "no_verified_match"

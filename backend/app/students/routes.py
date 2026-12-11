@@ -81,6 +81,19 @@ class ProfileRequest(BaseModel):
     subjects: list[str] = Field(default_factory=list, max_length=10)
     hours: int = Field(ge=1, le=8)
 
+    @field_validator("display_name")
+    @classmethod
+    def clean_name(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if len(value) < 2:
+            raise ValueError("Enter a display name with at least two characters.")
+        return value
+
+    @field_validator("subjects")
+    @classmethod
+    def clean_subjects(cls, values: list[str]) -> list[str]:
+        return list(dict.fromkeys(" ".join(str(v).split())[:50] for v in values if str(v).strip()))[:10]
+
 
 def _auth_payload(db: Session, student: StudentAccount, csrf: str) -> dict:
     return {"student": student_profile(student), "csrf_token": csrf, "usage": read_ai_usage(db, student)}

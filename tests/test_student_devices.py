@@ -162,7 +162,10 @@ def test_device_token_is_rejected_after_student_revokes_device():
         Base.metadata.drop_all(engine)
         engine.dispose()
 
-def test_student_can_pair_esp32_s3_over_encrypted_ble_and_register():
+def test_student_can_pair_esp32_s3_over_encrypted_ble_and_register(monkeypatch):
+    from pydantic import SecretStr
+    from backend.app.core.config import settings
+
     engine = _client_with_test_db()
     try:
         with TestClient(app) as client:
@@ -188,6 +191,23 @@ def test_student_can_pair_esp32_s3_over_encrypted_ble_and_register():
             initial_state = client.get("/api/v1/device/owned/session-state", headers={"X-Device-Token": token})
             assert initial_state.status_code == 200
             assert initial_state.json()["session_active"] is False
+
+            blocked = client.post(
+                "/api/v1/student/devices/" + session["device_id"] + "/session",
+                json={"active": True}, headers=headers,
+            )
+            assert blocked.status_code == 503
+
+            monkeypatch.setattr(settings, "live_voice_enabled", True)
+            monkeypatch.setattr(settings, "live_voice_free_tier_confirmed", True)
+            monkeypatch.setattr(settings, "live_voice_student_terms_confirmed", True)
+            monkeypatch.setattr(settings, "live_voice_provider", "cloudflare_azure")
+            monkeypatch.setattr(settings, "live_voice_model", "@cf/qwen/qwen3-30b-a3b-fp8")
+            monkeypatch.setattr(settings, "live_voice_cloudflare_account_id", "a" * 32)
+            monkeypatch.setattr(settings, "live_voice_cloudflare_api_token", SecretStr("test-cf"))
+            monkeypatch.setattr(settings, "live_voice_azure_speech_key", SecretStr("test-az"))
+            monkeypatch.setattr(settings, "live_voice_azure_speech_region", "eastus")
+
             started = client.post(
                 "/api/v1/student/devices/" + session["device_id"] + "/session",
                 json={"active": True}, headers=headers,
@@ -221,7 +241,9 @@ def test_student_can_pair_esp32_s3_over_encrypted_ble_and_register():
             assert device["wifi_rssi"] == -48
             assert device["hardware_status"] == {
                 "microphone": "ready", "speaker": "ready",
-                "camera": "offline", "audio_stream": "idle",
+                "camera": "offline", "camera_enabled": False,
+                "camera_server_connected": False, "audio_stream": "idle",
+                "session_active": False,
             }
             assert "device_token" not in device
     finally:
@@ -326,6 +348,30 @@ def test_esp32_s3_two_way_command_round_trip_and_owner_can_read_acknowledgement(
                 f"/api/v1/student/devices/00000000-0000-4000-8000-000000000001/commands/{command_id}"
             )
             assert hidden.status_code == 404
+    finally:
+        app.dependency_overrides.clear()
+        Base.metadata.drop_all(engine)
+        engine.dispose()
+
+
+def test_esp32_s3_can_pair_through_unified_device_pair_endpoint():
+    engine = _client_with_test_db()
+    try:
+        with TestClient(app) as client:
+            auth = _register(client, "pair-s3-owner@example.com")
+            headers = {"X-CSRF-Token": auth["csrf_token"]}
+            session = client.post("/api/v1/student/devices/pairing", json={
+                "display_name": "Deniska-S3-Pair",
+                "device_family": "esp32-s3",
+            }, headers=headers).json()
+            paired = client.post("/api/v1/device/pair", json={
+                "device_id": session["device_id"],
+                "pairing_code": session["pairing_code"],
+                "software_version": "0.4.2",
+            })
+            assert paired.status_code == 200, paired.text
+            assert paired.json()["status"] == "claimed"
+            assert paired.json()["device_token"]
     finally:
         app.dependency_overrides.clear()
         Base.metadata.drop_all(engine)

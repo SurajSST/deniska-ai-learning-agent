@@ -57,7 +57,7 @@ def require_device_token(
     deprecated=True,
     dependencies=[Depends(require_device_token)],
 )
-async def device_heartbeat(payload: DeviceHeartbeat):
+def device_heartbeat(payload: DeviceHeartbeat):
     DeviceStore().record_heartbeat(
         device_id=payload.device_id,
         firmware_version=payload.firmware_version,
@@ -74,7 +74,7 @@ async def device_heartbeat(payload: DeviceHeartbeat):
     "/admin/devices",
     dependencies=[Depends(require_admin_session)],
 )
-async def list_device_status():
+def list_device_status():
     return {"devices": DeviceStore().list_devices()}
 
 
@@ -388,7 +388,7 @@ def pair_raspberry_pi(payload: PiPairRequest, db: Session = Depends(get_db)):
     now = int(time.time())
     if (
         device is None
-        or device.device_family != "raspberry-pi-4"
+        or device.device_family not in {"raspberry-pi-4", "esp32-s3"}
         or device.status != "pending"
         or device.revoked_at is not None
         or device.pairing_expires_at is None

@@ -33,7 +33,7 @@ class LoginRequest(BaseModel):
 
 
 class AdminSettings(BaseModel):
-    provider: Literal["disabled", "gemini", "openai", "local"] = "disabled"
+    provider: Literal["disabled", "gemini", "openai", "openai_compatible", "groq", "openrouter", "local"] = "disabled"
     model: str = Field(default="", max_length=120)
     base_url: str = Field(default="", max_length=500)
     system_prompt: str = Field(default=SYSTEM_PROMPT, min_length=1, max_length=12000)
@@ -66,7 +66,7 @@ class AdminSettings(BaseModel):
                 pass
             if not is_loopback:
                 raise ValueError("Local Ollama endpoints must use localhost or a loopback IP.")
-        elif self.provider in {"openai", "gemini"}:
+        elif self.provider in {"openai", "openai_compatible", "groq", "openrouter", "gemini"}:
             if parsed.scheme != "https":
                 raise ValueError("Cloud provider endpoints must use HTTPS.")
             try:
@@ -79,7 +79,7 @@ class AdminSettings(BaseModel):
 
 
 @router.post("/admin/auth/login")
-async def login(
+def login(
     payload: LoginRequest,
     request: Request,
     response: Response,
@@ -113,7 +113,7 @@ async def login(
 
 
 @router.post("/admin/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
-async def logout(
+def logout(
     request: Request,
     response: Response,
     session: AdminSession = Depends(require_admin_session),
@@ -135,12 +135,12 @@ async def logout(
 
 
 @router.get("/admin/session")
-async def admin_session(session: AdminSession = Depends(require_admin_session)):
+def admin_session(session: AdminSession = Depends(require_admin_session)):
     return {"status": "authenticated", "csrf_token": session.csrf_token}
 
 
 @router.get("/admin/settings")
-async def get_settings(
+def get_settings(
     session: AdminSession = Depends(require_admin_session),
     store: AdminStore = Depends(get_admin_store),
 ):
@@ -151,7 +151,7 @@ async def get_settings(
 
 
 @router.get("/admin/audit")
-async def get_audit(
+def get_audit(
     session: AdminSession = Depends(require_admin_session),
     store: AdminStore = Depends(get_admin_store),
 ):
@@ -159,7 +159,7 @@ async def get_audit(
 
 
 @router.put("/admin/settings", response_model=AdminSettings)
-async def update_settings(
+def update_settings(
     payload: AdminSettings,
     request: Request,
     session: AdminSession = Depends(require_admin_session),
@@ -193,7 +193,7 @@ class CurriculumTermImport(BaseModel):
 
 
 @router.get("/admin/curriculum/sources")
-async def list_curriculum_sources(
+def list_curriculum_sources(
     session: AdminSession = Depends(require_admin_session),
     db: Session = Depends(get_db),
 ):
@@ -216,7 +216,7 @@ async def list_curriculum_sources(
 
 
 @router.post("/admin/curriculum/sources/sync")
-async def sync_curriculum_sources(
+def sync_curriculum_sources(
     request: Request,
     session: AdminSession = Depends(require_admin_session),
     store: AdminStore = Depends(get_admin_store),
@@ -231,7 +231,7 @@ async def sync_curriculum_sources(
 
 
 @router.post("/admin/curriculum/passages", status_code=201)
-async def import_curriculum_passage(
+def import_curriculum_passage(
     payload: CurriculumPassageImport,
     request: Request,
     session: AdminSession = Depends(require_admin_session),
@@ -259,7 +259,7 @@ async def import_curriculum_passage(
 
 
 @router.post("/admin/curriculum/terms", status_code=201)
-async def import_curriculum_term(
+def import_curriculum_term(
     payload: CurriculumTermImport,
     request: Request,
     session: AdminSession = Depends(require_admin_session),
@@ -304,7 +304,7 @@ class CurriculumPublishRequest(CurriculumReviewRequest):
 
 
 @router.post("/admin/curriculum/coverage-sections", status_code=201)
-async def add_curriculum_coverage_section(
+def add_curriculum_coverage_section(
     payload: CurriculumCoverageSectionCreate,
     request: Request,
     session: AdminSession = Depends(require_admin_session),
@@ -331,7 +331,7 @@ async def add_curriculum_coverage_section(
 
 
 @router.post("/admin/curriculum/coverage-sections/{section_id}/verify")
-async def verify_curriculum_coverage_section(
+def verify_curriculum_coverage_section(
     section_id: str,
     payload: CurriculumReviewRequest,
     request: Request,
@@ -352,7 +352,7 @@ async def verify_curriculum_coverage_section(
 
 
 @router.post("/admin/curriculum/nodes/{node_id}/verify")
-async def verify_curriculum_node(
+def verify_curriculum_node(
     node_id: str,
     payload: CurriculumReviewRequest,
     request: Request,
@@ -373,7 +373,7 @@ async def verify_curriculum_node(
 
 
 @router.post("/admin/curriculum/passages/{passage_id}/verify")
-async def verify_curriculum_passage(
+def verify_curriculum_passage(
     passage_id: str,
     payload: CurriculumReviewRequest,
     request: Request,
@@ -394,7 +394,7 @@ async def verify_curriculum_passage(
 
 
 @router.post("/admin/curriculum/terms/{term_id}/verify")
-async def verify_curriculum_term(
+def verify_curriculum_term(
     term_id: str,
     payload: CurriculumReviewRequest,
     request: Request,
@@ -415,7 +415,7 @@ async def verify_curriculum_term(
 
 
 @router.post("/admin/curriculum/sources/publish")
-async def publish_curriculum_source(
+def publish_curriculum_source(
     payload: CurriculumPublishRequest,
     request: Request,
     session: AdminSession = Depends(require_admin_session),
@@ -469,7 +469,7 @@ async def upload_curriculum_pdf(
 
 
 @router.post("/admin/curriculum/issues/{issue_id}/resolve")
-async def resolve_curriculum_ingestion_issue(
+def resolve_curriculum_ingestion_issue(
     issue_id: str,
     payload: CurriculumReviewRequest,
     request: Request,
@@ -513,7 +513,7 @@ class CurriculumQuestionCreate(BaseModel):
 
 
 @router.post("/admin/curriculum/questions", status_code=201)
-async def add_curriculum_question(
+def add_curriculum_question(
     payload: CurriculumQuestionCreate,
     request: Request,
     session: AdminSession = Depends(require_admin_session),
@@ -539,7 +539,7 @@ async def add_curriculum_question(
 
 
 @router.get("/admin/curriculum/questions")
-async def list_curriculum_questions(
+def list_curriculum_questions(
     verification_status: Literal["unreviewed", "verified"] | None = None,
     session: AdminSession = Depends(require_admin_session),
     db: Session = Depends(get_db),
@@ -569,7 +569,7 @@ async def list_curriculum_questions(
 
 
 @router.post("/admin/curriculum/questions/{question_id}/verify")
-async def verify_curriculum_question(
+def verify_curriculum_question(
     question_id: str,
     payload: CurriculumReviewRequest,
     request: Request,
