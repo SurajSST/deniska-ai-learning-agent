@@ -1,8 +1,9 @@
 {
-  "name": "+2 Science Student Assistant",
-  "short_name": "+2 Science Assistant",
-  "description": "Your personal AI learning companion and study mission planner.",
-  "start_url": "./index.html",
+  "id": "./learning.html",
+  "name": "Deniska Student Learning",
+  "short_name": "Deniska Learn",
+  "description": "Free Grade 11–12 science learning hub, study tools, quizzes and personal student space.",
+  "start_url": "./learning.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
