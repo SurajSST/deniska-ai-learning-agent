@@ -1,6 +1,6 @@
-const CACHE_NAME = "deniska-learning-v3";
-const CORE = ["./","./index.html","./student-space.html","./student-games.html","./learning.html",
-  "./devices.html","./quiz-game.html","./manifest.json","./pwa.js","./assets/app-icon.svg"];
+const CACHE_NAME = "deniska-student-app-v4";
+const CORE = ["./","./learning.html","./student-space.html","./student-games.html","./chat.html",
+  "./ai-agents.html","./study-tools.html","./devices.html","./quiz-game.html","./manifest.json","./pwa.js","./assets/app-icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
@@ -21,7 +21,7 @@ self.addEventListener("fetch", event => {
     event.respondWith(fetch(request).then(response => {
       if (response.ok) { const copy=response.clone(); caches.open(CACHE_NAME).then(cache=>cache.put(request,copy)); }
       return response;
-    }).catch(() => caches.match(request).then(hit => hit || caches.match("./index.html"))));
+    }).catch(() => caches.match(request).then(hit => hit || caches.match("./learning.html"))));
     return;
   }
   event.respondWith(caches.match(request).then(hit => hit || fetch(request).then(response => {
