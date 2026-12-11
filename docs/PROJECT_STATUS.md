@@ -29,7 +29,7 @@ ESP32-S3 is the main controller and voice endpoint. ESP32-CAM is a separate on-d
 ## ESP32-S3 audio wiring status
 
 - The current PC check identified the ESP32-S3 on COM8 (FTDI) and the ESP32-CAM on COM3 (CH340). Read-only chip checks confirmed ESP32-S3 revision v0.2 and ESP32-D0WD-V3 respectively.
-- Both updated board applications compiled, were installed on their matching ports, and passed the upload hash checks. NVS was not erased; the startup greeting data/header and hardware settings were not edited.
+- Earlier board applications were installed on their matching ports with upload hashes verified. This update's S3/CAM builds compile, but have not been installed because COM3 did not respond. No NVS erase occurred. The startup greeting header is byte-for-byte restored to the approved version, and the audio archive and local hardware settings are unchanged.
 - Owner reports the INMP441 and MAX98357A wiring is now connected.
 - Recorded wiring map: INMP441 SCK/WS/SD → GPIO 4/5/6; MAX98357A BCLK/LRC/DIN → GPIO 15/16/17. See docs/ESP32_S3_AUDIO_WIRING.md.
 - Amplifier VIN rating and SD/enable default must be checked against the exact breakout before powering; the reported “RC” clock label should be verified as LRC/LRCLK/WS.

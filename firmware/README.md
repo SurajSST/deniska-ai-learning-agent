@@ -30,7 +30,7 @@ The S3 also sends the configured API base URL, paired device ID/token, and camer
 
 ## PC serial ports
 
-Each board uses its own USB serial COM port for firmware upload. These COM numbers are separate from the GPIO UART wiring listed above. The 2026-12-11 check identified the ESP32-CAM on `COM3` (CH340) and the ESP32-S3 on `COM8` (FTDI); both chip identities were confirmed read-only before upload. Both updated apps were flashed and their upload hashes verified without erasing NVS. A previous CAM startup crashed because it started its HTTP server before Wi-Fi initialized; the current firmware delays that server until the S3-provided Wi-Fi connects. Live UART verification requires unplugging the camera USB data cable as described above.
+Each board uses its own USB serial COM port for firmware upload. These COM numbers are separate from the GPIO UART wiring listed above. The 2026-12-11 check identified the ESP32-CAM on `COM3` (CH340) and the ESP32-S3 on `COM8` (FTDI); both chip identities were confirmed read-only before the earlier firmware upload. The current S3/CAM builds compile but have not been installed: COM3 enumerates but did not return serial data, and the owner reports the camera reset button is damaged. No NVS erase occurred; the approved greeting header, audio archive, and hardware settings are preserved. A previous CAM startup crashed because it started its HTTP server before Wi-Fi initialized; the current firmware delays that server until the S3-provided Wi-Fi connects. Live UART verification requires unplugging the camera USB data cable as described above.
 
 ## Setup without a PC cable
 
