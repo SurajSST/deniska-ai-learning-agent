@@ -18,7 +18,7 @@ Implementation branch: `development` only.
 | Layer | Candidate | Purpose | Guardrail |
 |---|---|---|---|
 | Source and CI | Existing GitHub repository | Source of truth, tests, development workflow | Keep main untouched; deploy from development only after verification |
-| Frontend | Existing Vercel Hobby project | Static website and browser app | Personal/non-commercial use only; verify the project use fits the plan terms |
+| Frontend | Vercel Hobby project after re-linking | Static website and browser app | Personal/non-commercial use only; current connected team does not return this project |
 | FastAPI backend | Render Free Web Service (candidate) | Existing Python/FastAPI API | Preview/testing only; workspace must be confirmed and no paid plan selected |
 | Master database | Existing Neon Free PostgreSQL project | One authoritative relational database | Autosuspend and quota controls must be verified before connecting the app |
 | Object/file storage | Deferred | Uploaded PDFs, images, audio | Do not enable user uploads until a storage provider with a no-bill hard stop is confirmed |
@@ -82,7 +82,7 @@ Hugging Face Spaces is not selected as the free Docker backend: current official
 ## Current action status
 
 - VPS: explicitly excluded by owner.
-- Vercel frontend project: linked to the target GitHub repository; most recent preview is blocked.
+- Vercel: historical deployment records exist, but the current connected team returns no matching project; no preview was created for the new development snapshot.
 - Neon project: existing Free project in Singapore, currently empty; no connection string was added to the app.
 - Render service: not provisioned; the connected Render workspace still needs to be confirmed.
 - Cloudflare Pages: not selected.

@@ -7,8 +7,8 @@
 
 ## Current state
 
-- The GitHub repository was empty at the last remote branch check. The local project has `development` and `main`; publish only a clean source snapshot to `development` and keep `main` unchanged.
-- Vercel has a project linked to this repository. Its latest preview is blocked; an earlier deployment built successfully. The Vercel Hobby plan is limited to personal, non-commercial use.
+- GitHub `development` now contains the clean source snapshot `4f6b22aa950e0f1335a2daa01544fd32f09cb996`. `main` was not pushed or changed.
+- Vercel shows historical deployment records, but the connected team currently lists no project by this name and a direct project lookup returns 404. No preview was created for the new `development` commit. Re-link or import the repository into the correct Vercel team before expecting previews. The Vercel Hobby plan is limited to personal, non-commercial use.
 - `render.yaml` describes a Python FastAPI web service named `deniska-learning-api`, but no Render service is provisioned for this repository and the connected Render workspace has not been confirmed.
 - Neon already has a Free PostgreSQL project in Singapore. It is empty, and this app has no database connection string configured. The inspected endpoint reports `suspend_timeout_seconds: 0`; set and verify a short idle autosuspend (5 minutes) before connecting the app so idle compute does not run unnecessarily.
 - No AI provider is approved for public use by this plan. Keep AI calls off unless a no-card, no-billing quota and student-data policy are confirmed. OpenAI API usage is metered and is outside the NPR 0 stack.
@@ -18,7 +18,7 @@
 
 | Component | Plan | Use | Limits to plan around |
 |---|---|---|---|
-| Static website | Existing Vercel Hobby project | Personal, non-commercial preview | Do not use under Hobby for commercial or organizational use. The latest preview is blocked. |
+| Static website | Vercel Hobby project after re-linking | Personal, non-commercial preview | Do not use under Hobby for commercial or organizational use. No project is currently available through the connected Vercel team. |
 | FastAPI | Render Free web service, if the correct workspace is confirmed | Short-lived preview and integration work | Sleeps after 15 minutes idle, may take about a minute to wake, and has an ephemeral filesystem. Render says Free instances are for testing/hobby projects, not production. |
 | PostgreSQL | Existing Neon Free project | Persistent app records after migration | 1 GB storage and 100 CU-hours per project/month; keep the 0.25 CU minimum and a 5-minute idle suspend setting, then monitor quotas. |
 | AI | Disabled pending provider review | No paid fallback | Never send student data, voice, or camera frames to an unverified provider. |

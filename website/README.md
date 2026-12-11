@@ -4,7 +4,7 @@ A static, responsive personal and project website for Deniska Bhattarai, featuri
 
 ## Deploy to Vercel
 
-1. Import the GitHub repository `projectdeniska-debug/deniska-ai-learning-agent` into Vercel.
+1. Import or re-link the GitHub repository `projectdeniska-debug/deniska-ai-learning-agent` in the intended Vercel team. The current connected team does not return the project, so no preview is currently created on push.
 2. Select the `development` branch for the initial preview deployment.
 3. Set **Root Directory** to `website`.
 4. Framework Preset: **Other**.

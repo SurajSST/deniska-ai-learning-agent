@@ -101,4 +101,4 @@ The database dependency currently creates tables automatically on request and pe
 
 ## Current status
 
-The connected account has an existing empty Neon Free project and an existing Vercel project linked to the target repository. No Render backend is provisioned, no database connection string has been configured, and no production database migration or data deletion has been authorized. See `docs/DEPLOYMENT_READINESS.md` for current findings. No paid resources were created by this plan.
+The connected account has an existing empty Neon Free project. Historical Vercel deployment records exist, but the project is not available in the currently connected Vercel team and must be re-linked. No Render backend is provisioned, no database connection string has been configured, and no production database migration or data deletion has been authorized. See `docs/DEPLOYMENT_READINESS.md` for current findings. No paid resources were created by this plan.
