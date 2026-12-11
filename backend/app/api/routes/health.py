@@ -15,7 +15,7 @@ async def health():
 
 
 @router.get("/health/ready")
-async def readiness():
+def readiness():
     # Readiness: confirms that this Render instance can reach its configured DB.
     if settings.database_url is None:
         raise HTTPException(status_code=503, detail="database_not_configured")

@@ -212,22 +212,32 @@ def search_curriculum(
     from backend.app.curriculum.retrieval import search_verified_curriculum
 
     try:
-        result = search_verified_curriculum(
-            db,
-            query=query,
-            grade_level=grade_level,
-            subject_code=subject_code,
-            limit=limit,
-        )
         allowed_codes = {
             (item["subject_code"] or "").casefold()
             for item in subjects(db)["subjects"]
             if item.get("subject_code")
         }
+        if not allowed_codes or (subject_code and subject_code.casefold() not in allowed_codes):
+            return {
+                "query": query,
+                "status": "no_verified_match",
+                "results": [],
+                "note": (
+                    "Results are restricted to reviewed, verified curriculum sources. "
+                    "No result means the system cannot yet verify this term against the selected catalogue."
+                ),
+            }
+        result = search_verified_curriculum(
+            db,
+            query=query,
+            grade_level=grade_level,
+            subject_code=subject_code,
+            limit=20 if subject_code is None else limit,
+        )
         result["results"] = [
             item for item in result["results"]
             if (item.get("subject_code") or "").casefold() in allowed_codes
-        ]
+        ][:limit]
         if not result["results"]:
             result["status"] = "no_verified_match"
         return result

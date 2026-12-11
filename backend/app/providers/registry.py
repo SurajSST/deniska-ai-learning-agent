@@ -17,23 +17,20 @@ def get_provider(provider_name: str, *, model: str, base_url: str = ""):
         raise ProviderConfigurationError(
             "AI tutoring is not connected. Choose a provider in the admin console."
         )
-    if name not in {"openai", "local", "openai_compatible", "gemini", "groq", "openrouter"}:
+    if name not in {"openai", "local", "openai_compatible", "groq", "openrouter"}:
         raise ProviderConfigurationError("The selected AI provider is not supported.")
     if not selected_model:
         raise ProviderConfigurationError(
             "Set a model name in the private admin console or AI_MODEL environment variable."
         )
 
-    if name in {"openai", "openai_compatible", "gemini", "groq", "openrouter"}:
+    if name in {"openai", "openai_compatible", "groq", "openrouter"}:
         api_key = settings.ai_api_key.get_secret_value() if settings.ai_api_key else ""
         if not api_key:
             raise ProviderConfigurationError(
                 f"Set AI_API_KEY in the server environment before enabling {name}."
             )
-        endpoint = base_url.strip() or settings.ai_base_url or (
-            "https://generativelanguage.googleapis.com/v1beta/openai/"
-            if name == "gemini" else "https://api.openai.com/v1"
-        )
+        endpoint = base_url.strip() or settings.ai_base_url or "https://api.openai.com/v1"
         if name in {"groq", "openrouter", "openai_compatible"} and not (base_url.strip() or settings.ai_base_url):
             raise ProviderConfigurationError("Set AI_BASE_URL for the selected OpenAI-compatible provider.")
     else:

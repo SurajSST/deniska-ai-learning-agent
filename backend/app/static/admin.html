@@ -35,13 +35,16 @@
           <select name="provider">
             <option value="disabled">Not connected</option>
             <option value="gemini" disabled>Google Gemini (unavailable for this student service)</option>
-            <option value="openai">OpenAI-compatible cloud API</option>
+            <option value="openai">OpenAI cloud API</option>
+            <option value="openai_compatible">OpenAI-compatible custom API</option>
+            <option value="groq">Groq (OpenAI-compatible)</option>
+            <option value="openrouter">OpenRouter (OpenAI-compatible)</option>
             <option value="local">Local Ollama model</option>
           </select>
         </label>
         <label>Model name<input name="model" maxlength="120" placeholder="e.g. gpt-4o-mini or llama3.2"></label>
         <label>Custom API base URL (optional)<input name="base_url" type="url" maxlength="500" placeholder="Leave blank to use the provider default"></label>
-        <p class="hint">Gemini uses Google's OpenAI-compatible endpoint by default. Cloud provider custom endpoints must use HTTPS. Local Ollama endpoints are restricted to localhost or a loopback IP. Default Ollama endpoint: http://127.0.0.1:11434/v1.</p>
+        <p class="hint">Cloud provider custom endpoints must use HTTPS. OpenAI-compatible, Groq, and OpenRouter endpoints require AI_BASE_URL (or custom base URL above). Local Ollama endpoints are restricted to localhost or a loopback IP (default: http://127.0.0.1:11434/v1).</p>
         <label>Response language
           <select name="language">
             <option value="mixed">Mixed Nepali-English</option>

@@ -4,9 +4,15 @@
 #include <ArduinoJson.h>
 #include <WiFi.h>
 #include <WebSocketsClient.h>
+#include <cstring>
+#include <cstdlib>
 #include <driver/i2s.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
+#include <freertos/task.h>
 
 #include "hardware_config.h"
+#include "server_root_ca.h"
 #if __has_include("startup_greeting_data.h")
 #include "startup_greeting_data.h"
 #define DENISKA_HAS_STARTUP_GREETING 1
@@ -19,6 +25,8 @@ namespace {
 constexpr i2s_port_t MIC_PORT = I2S_NUM_0;
 constexpr i2s_port_t SPEAKER_PORT = I2S_NUM_1;
 constexpr size_t SAMPLES_PER_CHUNK = 256;
+constexpr size_t PSRAM_RING_CAPACITY = 524288;
+constexpr size_t DRAM_RING_CAPACITY = 65536;
 WebSocketsClient socket;
 String apiBase;
 String currentToken;
@@ -29,10 +37,19 @@ bool socketStarted = false;
 bool activeRequested = false;
 bool micDriverInstalled = false;
 bool speakerDriverInstalled = false;
-bool assistantSpeaking = false;
+volatile bool assistantSpeaking = false;
 unsigned long micIgnoreUntil = 0;
 unsigned long lastConnectAttempt = 0;
 unsigned long lastI2sRetryAt = 0;
+uint8_t* ringBuffer = nullptr;
+size_t ringCapacity = 0;
+size_t ringHead = 0;
+size_t ringTail = 0;
+size_t ringCount = 0;
+SemaphoreHandle_t ringMutex = nullptr;
+TaskHandle_t speakerTaskHandle = nullptr;
+volatile bool speakerTaskRunning = false;
+volatile bool speakerFlushRequested = false;
 
 // Moderate speaker-only gain. Microphone input is not affected.
 constexpr float SPEAKER_GAIN = 1.25f;
@@ -50,6 +67,115 @@ void clearSpeakerQueue() {
     if (speakerDriverInstalled) i2s_zero_dma_buffer(SPEAKER_PORT);
 }
 
+bool ensureRingBuffer() {
+    if (ringMutex == nullptr) {
+        ringMutex = xSemaphoreCreateMutex();
+        if (ringMutex == nullptr) return false;
+    }
+    if (ringBuffer != nullptr) return true;
+    if (psramFound()) {
+        ringBuffer = static_cast<uint8_t*>(ps_malloc(PSRAM_RING_CAPACITY));
+        if (ringBuffer != nullptr) {
+            ringCapacity = PSRAM_RING_CAPACITY;
+            return true;
+        }
+    }
+    ringBuffer = static_cast<uint8_t*>(malloc(DRAM_RING_CAPACITY));
+    if (ringBuffer != nullptr) {
+        ringCapacity = DRAM_RING_CAPACITY;
+        return true;
+    }
+    return false;
+}
+
+void clearRingBuffer() {
+    speakerFlushRequested = true;
+    if (ringMutex && xSemaphoreTake(ringMutex, pdMS_TO_TICKS(50)) == pdTRUE) {
+        ringHead = 0;
+        ringTail = 0;
+        ringCount = 0;
+        xSemaphoreGive(ringMutex);
+    }
+}
+
+size_t ringBufferedBytes() {
+    if (!ringMutex) return 0;
+    size_t count = 0;
+    if (xSemaphoreTake(ringMutex, pdMS_TO_TICKS(10)) == pdTRUE) {
+        count = ringCount;
+        xSemaphoreGive(ringMutex);
+    }
+    return count;
+}
+
+void enqueueSpeakerAudio(const uint8_t* data, size_t length) {
+    if (!data || length < 2 || !ringBuffer || !ringMutex) return;
+    const size_t alignedLen = length & ~static_cast<size_t>(1);
+    if (xSemaphoreTake(ringMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
+        const size_t freeBytes = ringCapacity - ringCount;
+        const size_t toWrite = alignedLen <= freeBytes ? alignedLen : (freeBytes & ~static_cast<size_t>(1));
+        if (toWrite > 0) {
+            const size_t firstPart = (toWrite <= ringCapacity - ringHead) ? toWrite : (ringCapacity - ringHead);
+            memcpy(ringBuffer + ringHead, data, firstPart);
+            if (toWrite > firstPart) {
+                memcpy(ringBuffer, data + firstPart, toWrite - firstPart);
+            }
+            ringHead = (ringHead + toWrite) % ringCapacity;
+            ringCount += toWrite;
+        }
+        xSemaphoreGive(ringMutex);
+    }
+}
+
+size_t dequeueSpeakerAudio(uint8_t* out, size_t maxBytes) {
+    if (!out || maxBytes < 2 || !ringBuffer || !ringMutex) return 0;
+    size_t toRead = 0;
+    if (xSemaphoreTake(ringMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
+        toRead = ringCount < maxBytes ? ringCount : maxBytes;
+        toRead &= ~static_cast<size_t>(1);
+        if (toRead > 0) {
+            const size_t firstPart = (toRead <= ringCapacity - ringTail) ? toRead : (ringCapacity - ringTail);
+            memcpy(out, ringBuffer + ringTail, firstPart);
+            if (toRead > firstPart) {
+                memcpy(out + firstPart, ringBuffer, toRead - firstPart);
+            }
+            ringTail = (ringTail + toRead) % ringCapacity;
+            ringCount -= toRead;
+        }
+        xSemaphoreGive(ringMutex);
+    }
+    return toRead;
+}
+
+void speakerPlaybackTask(void*) {
+    uint8_t chunk[1024];
+    while (speakerTaskRunning) {
+        if (speakerFlushRequested) {
+            speakerFlushRequested = false;
+            clearSpeakerQueue();
+        }
+        if (speakerReady) {
+            const size_t bytes = dequeueSpeakerAudio(chunk, sizeof(chunk));
+            if (bytes >= 2) {
+                applySpeakerGain(reinterpret_cast<int16_t*>(chunk), bytes / sizeof(int16_t));
+                size_t offset = 0;
+                while (offset < bytes && speakerTaskRunning && !speakerFlushRequested && speakerReady) {
+                    size_t written = 0;
+                    const esp_err_t res = i2s_write(
+                        SPEAKER_PORT, chunk + offset, bytes - offset, &written, pdMS_TO_TICKS(50));
+                    if (res != ESP_OK) break;
+                    offset += written;
+                    if (written == 0) vTaskDelay(pdMS_TO_TICKS(5));
+                }
+                continue;
+            }
+        }
+        vTaskDelay(pdMS_TO_TICKS(5));
+    }
+    speakerTaskHandle = nullptr;
+    vTaskDelete(nullptr);
+}
+
 void setAmplifierEnabled(bool enabled) {
 #ifdef DENISKA_I2S_SPK_SD_PIN
     // MAX98357A SD_MODE is active-high; LOW places the amplifier in shutdown.
@@ -60,6 +186,11 @@ void setAmplifierEnabled(bool enabled) {
 }
 
 void shutdownI2s() {
+    clearRingBuffer();
+    speakerTaskRunning = false;
+    for (int i = 0; i < 40 && speakerTaskHandle != nullptr; ++i) {
+        delay(10);
+    }
     clearSpeakerQueue();
     if (speakerDriverInstalled) {
         i2s_driver_uninstall(SPEAKER_PORT);
@@ -82,14 +213,12 @@ void onSocketEvent(WStype_t type, uint8_t* payload, size_t length) {
         socketConnected = false;
         assistantSpeaking = false;
         micIgnoreUntil = 0;
+        clearRingBuffer();
         clearSpeakerQueue();
         Serial.println("Live voice WebSocket disconnected.");
     } else if (type == WStype_BIN && speakerReady && payload && length > 0) {
         if (length % sizeof(int16_t) != 0) return;
-        auto* samples = reinterpret_cast<int16_t*>(payload);
-        applySpeakerGain(samples, length / sizeof(int16_t));
-        size_t written = 0;
-        i2s_write(SPEAKER_PORT, payload, length, &written, pdMS_TO_TICKS(40));
+        enqueueSpeakerAudio(payload, length);
     } else if (type == WStype_TEXT && payload && length > 0) {
         JsonDocument message;
         if (deserializeJson(message, payload, length)) return;
@@ -103,12 +232,14 @@ void onSocketEvent(WStype_t type, uint8_t* payload, size_t length) {
             assistantSpeaking = false;
             micIgnoreUntil = millis() + 350;
         } else if (strcmp(kind, "interrupted") == 0) {
+            clearRingBuffer();
             clearSpeakerQueue();
             assistantSpeaking = false;
             micIgnoreUntil = millis() + 200;
             Serial.println("Voice response interrupted.");
         } else if (strcmp(kind, "session_error") == 0 ||
                    strcmp(kind, "session_limit_reached") == 0) {
+            clearRingBuffer();
             clearSpeakerQueue();
             assistantSpeaking = false;
             micIgnoreUntil = millis() + 200;
@@ -173,8 +304,23 @@ bool installI2s() {
         return false;
     }
 
+    if (!ensureRingBuffer()) {
+        shutdownI2s();
+        return false;
+    }
+    clearRingBuffer();
+    speakerFlushRequested = false;
     micReady = true;
     speakerReady = true;
+    if (speakerTaskHandle == nullptr) {
+        speakerTaskRunning = true;
+        if (xTaskCreatePinnedToCore(
+                speakerPlaybackTask, "deniska_audio_tx", 4096, nullptr, 2, &speakerTaskHandle, 1) != pdPASS) {
+            speakerTaskRunning = false;
+            shutdownI2s();
+            return false;
+        }
+    }
     setAmplifierEnabled(true);
     Serial.println("I2S microphone and speaker enabled for the active voice session.");
     return true;
@@ -278,8 +424,7 @@ void connectSocket() {
 #ifdef DENISKA_SERVER_TLS_FINGERPRINT
         socket.beginSSL(host.c_str(), port, "/api/v1/voice/live", DENISKA_SERVER_TLS_FINGERPRINT);
 #else
-        Serial.println("WSS blocked: configure a verified server TLS fingerprint in local secrets.");
-        return;
+        socket.beginSslWithCA(host.c_str(), port, "/api/v1/voice/live", DENISKA_SERVER_ROOT_CA);
 #endif
     } else {
         socket.begin(host.c_str(), port, "/api/v1/voice/live");
@@ -292,7 +437,11 @@ void connectSocket() {
 }
 
 void captureAndSend() {
-    if (!socketConnected || !micDriverInstalled || assistantSpeaking) return;
+    if (!socketConnected || !micDriverInstalled) return;
+    if (assistantSpeaking || ringBufferedBytes() > 0) {
+        micIgnoreUntil = millis() + 350;
+        return;
+    }
     if (static_cast<int32_t>(millis() - micIgnoreUntil) < 0) return;
     int32_t raw[SAMPLES_PER_CHUNK];
     size_t bytesRead = 0;
@@ -378,7 +527,7 @@ void playStartupGreeting() {
     if (playbackOk && totalDecoded == DENISKA_STARTUP_GREETING_SAMPLE_COUNT) {
         Serial.println("Bilingual English + Nepali startup greeting played.");
     } else {
-        Serial.printf("Startup greeting playback incomplete (%u/%u samples).\\n",
+        Serial.printf("Startup greeting playback incomplete (%u/%u samples).\n",
             static_cast<unsigned>(totalDecoded),
             static_cast<unsigned>(DENISKA_STARTUP_GREETING_SAMPLE_COUNT));
     }

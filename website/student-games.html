@@ -214,7 +214,6 @@ footer{font-size:11px;color:#74819a;text-align:center;padding:26px 0}
  $('logoutButton').addEventListener('click',async()=>{try{await request('/student/auth/logout',{method:'POST'});}catch(_){}csrfToken='';$('workspace').classList.add('hidden');$('authPanel').classList.remove('hidden');notice('You have signed out.');});
  async function restore(){try{const me=await request('/student/auth/me');csrfToken=me.csrf_token;showWorkspace(me.student);await loadCatalog();}catch(_){notice('Sign in with your student account to play.');}}
  restore();
- if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('student-games-sw.js').catch(()=>{});}
 })();
 </script>
 <script>

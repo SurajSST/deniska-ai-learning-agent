@@ -1,0 +1,129 @@
+:root {
+  color-scheme: dark;
+  --bg: #07111e;
+  --panel: #122238;
+  --ink: #f3f7ff;
+  --muted: #b6c4d8;
+  --mint: #8df0cf;
+  --blue: #9bc2ff;
+  --line: #ffffff20;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 80% 0%, #23476b 0, transparent 35%), var(--bg);
+  color: var(--ink);
+  font: 16px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+a {
+  color: var(--mint);
+}
+
+.wrap {
+  width: min(1080px, calc(100% - 34px));
+  margin: auto;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #07111eea;
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+}
+
+.brand {
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand span,
+.brand b {
+  color: var(--mint);
+}
+
+.navlinks {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.navlinks a {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.navlinks a:hover,
+.navlinks a[aria-current="page"] {
+  color: var(--mint);
+}
+
+.eyebrow,
+.tag {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mint);
+  font-weight: 800;
+}
+
+.lead,
+.muted {
+  color: var(--muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--mint);
+  color: #06151a;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn.secondary {
+  background: #1b3049;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.footer {
+  padding: 28px 0 48px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}

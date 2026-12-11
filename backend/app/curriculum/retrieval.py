@@ -5,7 +5,7 @@ import re
 import unicodedata
 from typing import Any
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from backend.app.students.models import (
@@ -121,6 +121,10 @@ def _source_is_published(source: CurriculumSource) -> bool:
     return source.verification_status == "verified" and source.ingestion_status in {"reviewed", "complete"}
 
 
+def _escape_like(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def search_verified_curriculum(
     db: Session,
     *,
@@ -139,7 +143,7 @@ def search_verified_curriculum(
     candidates = list(dict.fromkeys([normalized] + sorted((item for item in tokens if len(item) >= 2), key=len, reverse=True)))[:10]
     stopwords = {"what", "is", "the", "meaning", "of", "explain", "define", "describe", "please", "can", "you", "me", "about", "how", "why", "does", "do", "a", "an"}
     passage_tokens = [item for item in candidates[1:] if len(item) >= 3 and item not in stopwords] or [normalized]
-    term_rows = db.execute(
+    term_stmt = (
         select(CurriculumTerm, CurriculumSource, CurriculumNode, CurriculumPassage)
         .join(CurriculumSource, CurriculumSource.id == CurriculumTerm.source_id)
         .outerjoin(CurriculumNode, CurriculumNode.id == CurriculumTerm.node_id)
@@ -152,8 +156,12 @@ def search_verified_curriculum(
             CurriculumSource.verification_status == "verified",
             CurriculumSource.ingestion_status.in_({"reviewed", "complete"}),
         )
-        .limit(limit)
-    ).all()
+    )
+    if grade_level is not None:
+        term_stmt = term_stmt.where(CurriculumNode.grade_level == grade_level)
+    if subject_code:
+        term_stmt = term_stmt.where(func.lower(CurriculumNode.subject_code) == subject_code.casefold())
+    term_rows = db.execute(term_stmt.limit(limit)).all()
 
     results: list[dict[str, Any]] = []
     for term, source, node, passage in sorted(term_rows, key=lambda row: candidates.index(row[0].normalized_term) if row[0].normalized_term in candidates else len(candidates)):
@@ -187,7 +195,7 @@ def search_verified_curriculum(
         })
 
     # Phrase search against verified passages. Exact vocabulary entries are ranked first.
-    passage_rows = db.execute(
+    passage_stmt = (
         select(CurriculumPassage, CurriculumSource, CurriculumNode)
         .join(CurriculumSource, CurriculumSource.id == CurriculumPassage.source_id)
         .outerjoin(CurriculumNode, CurriculumNode.id == CurriculumPassage.node_id)
@@ -195,11 +203,15 @@ def search_verified_curriculum(
             CurriculumPassage.verification_status == "verified",
             CurriculumSource.verification_status == "verified",
             CurriculumSource.ingestion_status.in_({"reviewed", "complete"}),
-            or_(*[CurriculumPassage.content_text.ilike(f"%{item}%") for item in passage_tokens]),
+            or_(*[CurriculumPassage.content_text.ilike(f"%{_escape_like(item)}%", escape="\\") for item in passage_tokens]),
             or_(CurriculumNode.id.is_(None), CurriculumNode.verification_status == "verified"),
         )
-        .limit(limit)
-    ).all()
+    )
+    if grade_level is not None:
+        passage_stmt = passage_stmt.where(CurriculumNode.grade_level == grade_level)
+    if subject_code:
+        passage_stmt = passage_stmt.where(func.lower(CurriculumNode.subject_code) == subject_code.casefold())
+    passage_rows = db.execute(passage_stmt.limit(limit)).all()
     for passage, source, node in passage_rows:
         if node and node.verification_status != "verified":
             continue

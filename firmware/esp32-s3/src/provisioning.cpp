@@ -430,7 +430,7 @@ void startPortal() {
     portalStarted = true;
     Serial.printf("Wi-Fi setup AP started: DENISKA-SETUP (WPA2, 2.4 GHz), IP http://%s\n",
                   WiFi.softAPIP().toString().c_str());
-    Serial.printf("Phone setup: join DENISKA-SETUP with password DeniskaSetup, then open http://192.168.4.1.\n",
+    Serial.printf("Phone setup: join DENISKA-SETUP with password %s, then open http://192.168.4.1.\n",
                   setupApPassword.c_str());
 }
 
@@ -459,11 +459,13 @@ void startBle() {
     // not enabled because this board has no verified passkey display/input yet.
     NimBLEDevice::setSecurityAuth(true, false, true);
     NimBLEDevice::init("Deniska-S3-SETUP");
+    static ConfigCallbacks configCallbacks;
     NimBLEServer* server = NimBLEDevice::createServer();
     NimBLEService* service = server->createService(SERVICE_UUID);
     NimBLECharacteristic* config = service->createCharacteristic(
         CONFIG_UUID, NIMBLE_PROPERTY::WRITE_ENC);
-    config->setCallbacks(new ConfigCallbacks());
+    config->setCallbacks(&configCallbacks);
+    service->start();
     NimBLEAdvertising* advertising = NimBLEDevice::getAdvertising();
     advertising->addServiceUUID(SERVICE_UUID);
     advertising->start();

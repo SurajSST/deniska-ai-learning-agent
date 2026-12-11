@@ -360,3 +360,21 @@ def test_tutor_rejects_selected_unpublished_lesson(client, monkeypatch):
         "curriculum_node_id": node_id,
     }, headers={"X-CSRF-Token": body["csrf_token"]})
     assert response.status_code == 404
+
+
+def test_profile_update_rejects_blank_name_and_sanitizes_subjects(client):
+    body = register(client)
+    headers = {"X-CSRF-Token": body["csrf_token"]}
+    bad = client.patch("/api/v1/student/auth/profile", json={
+        "display_name": "   ", "grade": "Grade 12 Science",
+        "target": "", "subjects": ["Physics"], "hours": 2,
+    }, headers=headers)
+    assert bad.status_code == 422
+
+    clean = client.patch("/api/v1/student/auth/profile", json={
+        "display_name": "  Asha   Sharma  ", "grade": "Grade 12 Science",
+        "target": "IOE", "subjects": ["  Physics  ", "", "Physics", "Chemistry"], "hours": 3,
+    }, headers=headers)
+    assert clean.status_code == 200
+    assert clean.json()["student"]["name"] == "Asha Sharma"
+    assert clean.json()["student"]["subjects"] == ["Physics", "Chemistry"]

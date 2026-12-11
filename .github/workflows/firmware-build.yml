@@ -14,7 +14,7 @@ on:
       - ".github/workflows/firmware-build.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   platformio-build:

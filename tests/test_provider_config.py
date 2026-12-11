@@ -46,15 +46,42 @@ def test_gemini_provider_rejects_http_endpoint():
             base_url="http://generativelanguage.googleapis.com/v1beta/openai/",
         )
 
-def test_gemini_is_the_default_admin_provider():
-    assert AdminSettings().provider == "gemini"
+def test_disabled_is_the_default_admin_provider():
+    assert AdminSettings().provider == "disabled"
 
-def test_gemini_registry_uses_google_openai_compatible_endpoint(monkeypatch):
+
+def test_gemini_registry_is_blocked_for_student_service(monkeypatch):
     from pydantic import SecretStr
     from backend.app.core.config import settings
+    from backend.app.providers.openai_compatible import ProviderConfigurationError
     from backend.app.providers.registry import get_provider
 
     monkeypatch.setattr(settings, "ai_api_key", SecretStr("test-key"))
     monkeypatch.setattr(settings, "ai_base_url", None)
-    provider = get_provider("gemini", model="gemini-test-model")
-    assert provider.client.base_url == "https://generativelanguage.googleapis.com/v1beta/openai"
+    with pytest.raises(ProviderConfigurationError, match="unavailable for this student-facing service"):
+        get_provider("gemini", model="gemini-test-model")
+
+
+def test_openai_compatible_providers_validate_in_admin_and_registry(monkeypatch):
+    from pydantic import SecretStr
+    from backend.app.core.config import settings
+    from backend.app.providers.openai_compatible import ProviderConfigurationError
+    from backend.app.providers.registry import get_provider
+
+    for provider_name in ("groq", "openrouter", "openai_compatible"):
+        config = AdminSettings(
+            provider=provider_name,
+            model="llama-test",
+            base_url="https://api.example.test/v1/",
+        )
+        assert config.provider == provider_name
+        with pytest.raises(ValidationError):
+            AdminSettings(provider=provider_name, model="llama-test", base_url="http://api.example.test/v1")
+
+    monkeypatch.setattr(settings, "ai_api_key", SecretStr("test-key"))
+    monkeypatch.setattr(settings, "ai_base_url", None)
+    with pytest.raises(ProviderConfigurationError, match="AI_BASE_URL"):
+        get_provider("groq", model="llama-test")
+
+    provider = get_provider("groq", model="llama-test", base_url="https://api.groq.com/openai/v1")
+    assert provider.client.base_url == "https://api.groq.com/openai/v1"

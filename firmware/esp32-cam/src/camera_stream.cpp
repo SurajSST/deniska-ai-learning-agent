@@ -40,7 +40,6 @@ static bool ensureCameraReady() {
 static esp_err_t statusHandler(httpd_req_t *req) {
     if (!remoteEnabled) return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Camera remotely disabled");
     httpd_resp_set_type(req, "application/json");
-    httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
     return httpd_resp_sendstr(req,
         "{\"status\":\"ready\",\"camera\":\"on-demand\",\"stream\":\"/stream\",\"capture\":\"/capture\"}");
 }
@@ -53,7 +52,6 @@ static esp_err_t captureHandler(httpd_req_t *req) {
     camera_fb_t *frame = esp_camera_fb_get();
     if (!frame) return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Camera capture failed");
     httpd_resp_set_type(req, "image/jpeg");
-    httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
     httpd_resp_set_hdr(req, "Cache-Control", "no-store, no-cache, must-revalidate");
     const esp_err_t result = httpd_resp_send(req,
         reinterpret_cast<const char *>(frame->buf), frame->len);
@@ -69,7 +67,6 @@ static esp_err_t streamHandler(httpd_req_t *req) {
     }
     streamActive = true;
     httpd_resp_set_type(req, STREAM_TYPE);
-    httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
     httpd_resp_set_hdr(req, "Cache-Control", "no-store, no-cache, must-revalidate");
 
     while (remoteEnabled) {
