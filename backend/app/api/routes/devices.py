@@ -19,12 +19,12 @@ class DeviceHeartbeat(BaseModel):
     request_id: UUID
     firmware_version: str = Field(min_length=1, max_length=40)
     wifi_rssi: int = Field(ge=-127, le=0)
-    microphone_status: Literal["ready", "error", "disabled", "unknown"] = "unknown"
-    speaker_status: Literal["ready", "error", "disabled", "unknown"] = "unknown"
+    microphone_status: Literal["ready", "standby", "error", "disabled", "unknown"] = "unknown"
+    speaker_status: Literal["ready", "standby", "error", "disabled", "unknown"] = "unknown"
     camera_status: Literal["streaming", "ready", "offline", "error", "disabled", "unknown"] = "unknown"
     camera_enabled: bool = False
     camera_server_connected: bool = False
-    audio_stream_status: Literal["sending", "receiving", "idle", "error", "unknown"] = "unknown"
+    audio_stream_status: Literal["sending", "receiving", "connecting", "idle", "error", "unknown"] = "unknown"
 
 
 class DeviceHeartbeatResponse(BaseModel):
@@ -105,12 +105,12 @@ class OwnedDeviceHeartbeat(BaseModel):
     device_id: UUID
     firmware_version: str = Field(min_length=1, max_length=40)
     wifi_rssi: int = Field(ge=-127, le=0)
-    microphone_status: Literal["ready", "error", "disabled", "unknown"] = "unknown"
-    speaker_status: Literal["ready", "error", "disabled", "unknown"] = "unknown"
+    microphone_status: Literal["ready", "standby", "error", "disabled", "unknown"] = "unknown"
+    speaker_status: Literal["ready", "standby", "error", "disabled", "unknown"] = "unknown"
     camera_status: Literal["streaming", "ready", "offline", "error", "disabled", "unknown"] = "unknown"
     camera_enabled: bool = False
     camera_server_connected: bool = False
-    audio_stream_status: Literal["sending", "receiving", "idle", "error", "unknown"] = "unknown"
+    audio_stream_status: Literal["sending", "receiving", "connecting", "idle", "error", "unknown"] = "unknown"
 
 
 def _owned_device_payload(device: StudentDevice) -> dict:

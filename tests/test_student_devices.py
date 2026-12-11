@@ -77,6 +77,20 @@ def test_student_can_claim_one_device_and_receive_single_use_device_token():
             })
             assert heartbeat.status_code == 200, heartbeat.text
 
+            # Exactly what the S3 firmware reports while its audio path is idle.
+            firmware_heartbeat = client.post("/api/v1/device/owned/heartbeat", headers={
+                "X-Device-Token": token
+            }, json={
+                "device_id": session["device_id"],
+                "firmware_version": "0.2.0",
+                "wifi_rssi": -54,
+                "microphone_status": "standby",
+                "speaker_status": "standby",
+                "camera_status": "unknown",
+                "audio_stream_status": "connecting",
+            })
+            assert firmware_heartbeat.status_code == 200, firmware_heartbeat.text
+
             listed = client.get("/api/v1/student/devices")
             assert listed.status_code == 200
             device = listed.json()["devices"][0]
