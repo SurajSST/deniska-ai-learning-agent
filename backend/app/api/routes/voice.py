@@ -29,7 +29,7 @@ MAX_AUDIO_CHUNK_BYTES = 8192
 @router.get("/voice/providers")
 async def voice_provider_status():
     return {
-        "mode": "native_speech_to_speech",
+        "mode": "turn_based_bilingual_audio",
         "providers": [
             {
                 "id": item.provider_id,
@@ -74,7 +74,7 @@ async def live_voice(websocket: WebSocket, db: Session = Depends(get_db)):
         await websocket.close(code=1013, reason="Live voice is disabled by the NPR 0 policy")
         return
     if not is_live_voice_available():
-        await websocket.close(code=1013, reason="No eligible native voice provider is configured")
+        await websocket.close(code=1013, reason="No eligible voice provider is configured")
         return
     if settings.live_voice_max_session_seconds < 1 or settings.live_voice_daily_budget_seconds < 1:
         await websocket.close(code=1013, reason="Live voice quota is not configured")
@@ -133,11 +133,13 @@ async def live_voice(websocket: WebSocket, db: Session = Depends(get_db)):
                         return
 
         async def forward_provider_audio():
-            async for audio in provider_session.receive_audio():
-                if audio == b"":
-                    await websocket.send_json({"type": "interrupted"})
+            async for event in provider_session.receive_events():
+                if isinstance(event, bytes):
+                    await websocket.send_bytes(event)
                 else:
-                    await websocket.send_bytes(audio)
+                    await websocket.send_json(event)
+                    if event.get("type") == "session_limit_reached":
+                        return
 
         sender = asyncio.create_task(forward_device_audio())
         receiver = asyncio.create_task(forward_provider_audio())

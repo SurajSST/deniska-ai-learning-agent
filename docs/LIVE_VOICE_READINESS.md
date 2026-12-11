@@ -21,30 +21,36 @@ Last reviewed: 2026-12-11.
 
 These limits make the requested Google-only API chain incompatible with the project's NPR 0 and no-billing rule. Do not store Google API keys in firmware or browser code.
 
-## Other free-tier candidate
+## Bilingual no-charge pipeline
 
-Cloudflare Workers AI documents a 10,000-neuron daily free allocation; on the Workers Free plan, requests fail after the limit, while Workers Paid usage can incur charges. Its standard inference commitment says inputs and outputs are not retained after processing and are not used to train models. Its catalog offers multilingual Whisper ASR and English Aura-2 TTS, but Aura-2 is priced at $0.03 per 1,000 characters. The former multilingual MeloTTS model was deprecated on 2026-11-20. MiniMax Speech 2.8 lists 40+ languages, but it is a third-party provider priced at $0.0001 per character. This does not yet establish an NPR 0 Nepali speech-output route. Any use also needs review of account eligibility, provider terms, Nepali quality, quota enforcement and data flow.
+The backend now has a turn-based path designed for the existing S3 microphone and speaker:
 
-Hugging Face Inference Providers grants free accounts $0.10 in monthly inference credits, subject to change; additional requests require purchasing credits. That is useful for experimentation but is not a dependable ongoing free voice service.
+1. The server detects a short pause in incoming 16 kHz PCM and buffers at most 12 seconds for one turn.
+2. Cloudflare Workers AI Whisper transcribes Nepali or English; Qwen3 produces a brief answer in the same language.
+3. Azure Speech synthesizes English with Jenny or Nepali with Hemkala and returns 24 kHz PCM to the S3 speaker.
+4. The server discards turn audio and transcript after the response. The ESP32 mutes microphone transmission while the answer plays to prevent speaker echo.
 
-Treat Cloudflare as a candidate for a later provider review, not an enabled integration. Any implementation must avoid transcript persistence, remain on a no-billing account, fail closed at the daily limit, and verify English/Nepali speech quality and student-data terms before activation.
+Cloudflare Workers Free currently includes 10,000 neurons per day and rejects further requests when the free allocation is exhausted. Workers Paid can charge above that allowance, so this project must use a non-billing Free account. Cloudflare documents zero retention for standard inference and says it does not use the content to train models. Azure Speech F0 lists 5 hours of real-time transcription and 500,000 neural-TTS characters per month; keep the resource at F0 and do not upgrade it to S0. Azure lists Nepali voices `ne-NP-HemkalaNeural` and `ne-NP-SagarNeural`.
+
+The code is intentionally off by default. It also requires a separate server-side confirmation that provider terms allow this student-facing use and that required consent has been reviewed. No credentials or real student audio were used for tests. This pipeline is turn-based and half-duplex; it is not a native interruptible speech-to-speech model.
 
 ## Current code state
 
-- The backend has an authenticated live-audio WebSocket contract, but live voice is disabled by default.
-- Gemini Live and Gemini text/image routes are blocked. The configured text-AI default is also disabled until a student-suitable provider is selected.
-- The ESP32-S3 streams audio only during an authenticated server session and receives audio replies from the server. It does no local AI inference.
-- The student UI now detects any enabled native-voice provider; while none is approved, the UI disables voice start and the device endpoints reject start requests before enabling the microphone or sending audio.
+- The backend has an authenticated turn-based voice WebSocket and mocked Cloudflare/Azure adapters. `LIVE_VOICE_ENABLED`, `LIVE_VOICE_FREE_TIER_CONFIRMED`, and `LIVE_VOICE_STUDENT_TERMS_CONFIRMED` all default to false.
+- Gemini Live and OpenAI Realtime remain disabled. OpenAI Realtime is separately metered and does not meet the no-payment requirement.
+- The student UI and device endpoints enable voice only when the selected pipeline, server credentials, free-plan confirmation, and student-use confirmation are all present.
+- The ESP32-S3 sends PCM only during an authenticated session, pauses transmission while the server is processing or playing a reply, and receives 24 kHz PCM. It performs no local AI inference.
+- The tests exercise audio framing, pause-based turn detection, language-to-voice selection, and a mocked full Cloudflare-to-Azure response. A real conversation still requires free-tier accounts, private server credentials, and one hardware session.
 - Remote camera controls and a same-origin student live view are implemented. The camera sends at most one bounded JPEG frame per second after an explicit start command; the server retains only the latest frame in process RAM for a short TTL.
-- No complete student-safe, native, NPR 0 voice provider is currently configured. End-to-end AI conversation and image understanding remain gated on provider review and a live backend deployment.
+- Raw audio and transcripts are not persisted by the voice route. Cloudflare and Azure remain external processors and must be reviewed for student-use terms and consent before activation.
 
 ## Required before enabling conversation
 
-1. Choose a provider whose current terms allow a school service likely to be accessed by minors.
-2. Verify English and Nepali input and output quality, latency from Nepal, quota reset behavior, and data retention.
-3. Ensure the account cannot incur charges and the server stops at the free quota without fallback.
-4. Keep keys only on the server; add per-student quotas and transient media handling.
-5. Validate one full student session from S3 microphone → server → response audio → S3 speaker before enabling it in the frontend.
+1. An account owner must verify Cloudflare Workers Free and Azure Speech F0 are active and cannot incur charges; the app has no paid fallback.
+2. Review current provider terms for the student-facing use and complete any required consent before setting `LIVE_VOICE_STUDENT_TERMS_CONFIRMED=true`.
+3. Put credentials only in the backend environment. Set `LIVE_VOICE_PROVIDER=cloudflare_azure`, then explicitly enable the free-tier and student-use gates only after review.
+4. Confirm the backend URL uses TLS and is reachable from the device.
+5. Validate Nepali and English microphone turns, output pronunciation, echo muting, session limits and daily quota behavior on the S3 before routine use.
 
 ## References
 

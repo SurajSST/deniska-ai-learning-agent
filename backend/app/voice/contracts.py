@@ -4,6 +4,9 @@ from dataclasses import dataclass
 from typing import AsyncIterator, Protocol
 
 
+VoiceEvent = bytes | dict[str, str]
+
+
 @dataclass(frozen=True)
 class VoiceProviderInfo:
     provider_id: str
@@ -15,7 +18,7 @@ class VoiceProviderInfo:
 
 class LiveVoiceSession(Protocol):
     async def send_audio(self, pcm16_16khz: bytes) -> None: ...
-    def receive_audio(self) -> AsyncIterator[bytes]: ...
+    def receive_events(self) -> AsyncIterator[VoiceEvent]: ...
     async def close(self) -> None: ...
 
 

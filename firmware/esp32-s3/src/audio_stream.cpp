@@ -29,6 +29,8 @@ bool socketStarted = false;
 bool activeRequested = false;
 bool micDriverInstalled = false;
 bool speakerDriverInstalled = false;
+bool assistantSpeaking = false;
+unsigned long micIgnoreUntil = 0;
 unsigned long lastConnectAttempt = 0;
 unsigned long lastI2sRetryAt = 0;
 
@@ -78,6 +80,8 @@ void onSocketEvent(WStype_t type, uint8_t* payload, size_t length) {
         Serial.println("Live voice WebSocket connected.");
     } else if (type == WStype_DISCONNECTED) {
         socketConnected = false;
+        assistantSpeaking = false;
+        micIgnoreUntil = 0;
         clearSpeakerQueue();
         Serial.println("Live voice WebSocket disconnected.");
     } else if (type == WStype_BIN && speakerReady && payload && length > 0) {
@@ -92,12 +96,22 @@ void onSocketEvent(WStype_t type, uint8_t* payload, size_t length) {
         const char* kind = message["type"] | "";
         if (strcmp(kind, "session_ready") == 0) {
             Serial.println("Voice session ready: PCM 16 kHz input / 24 kHz output.");
+        } else if (strcmp(kind, "turn_processing") == 0 ||
+                   strcmp(kind, "assistant_audio_start") == 0) {
+            assistantSpeaking = true;
+        } else if (strcmp(kind, "assistant_audio_end") == 0) {
+            assistantSpeaking = false;
+            micIgnoreUntil = millis() + 350;
         } else if (strcmp(kind, "interrupted") == 0) {
             clearSpeakerQueue();
+            assistantSpeaking = false;
+            micIgnoreUntil = millis() + 200;
             Serial.println("Voice response interrupted.");
         } else if (strcmp(kind, "session_error") == 0 ||
                    strcmp(kind, "session_limit_reached") == 0) {
             clearSpeakerQueue();
+            assistantSpeaking = false;
+            micIgnoreUntil = millis() + 200;
             Serial.println("Live voice session stopped by provider.");
         }
     }
@@ -278,7 +292,8 @@ void connectSocket() {
 }
 
 void captureAndSend() {
-    if (!socketConnected || !micDriverInstalled) return;
+    if (!socketConnected || !micDriverInstalled || assistantSpeaking) return;
+    if (static_cast<int32_t>(millis() - micIgnoreUntil) < 0) return;
     int32_t raw[SAMPLES_PER_CHUNK];
     size_t bytesRead = 0;
     const esp_err_t result = i2s_read(MIC_PORT, raw, sizeof(raw), &bytesRead, 0);

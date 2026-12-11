@@ -16,5 +16,9 @@ services:
         value: "false"
       - key: LIVE_VOICE_FREE_TIER_CONFIRMED
         value: "false"
+      - key: LIVE_VOICE_STUDENT_TERMS_CONFIRMED
+        value: "false"
+      - key: LIVE_VOICE_PROVIDER
+        value: disabled
       - key: DATABASE_URL
         sync: false

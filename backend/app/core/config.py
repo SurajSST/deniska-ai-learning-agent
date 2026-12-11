@@ -26,10 +26,17 @@ class Settings(BaseSettings):
     # Must stay false unless this project is confirmed to have no billing account
     # and the selected Live model is eligible for its no-cost tier.
     live_voice_free_tier_confirmed: bool = False
+    live_voice_student_terms_confirmed: bool = False
     live_voice_provider: str = "disabled"
-    live_voice_model: str = "gemini-4-live"
+    live_voice_model: str = "@cf/qwen/qwen3-30b-a3b-fp8"
+    live_voice_cloudflare_account_id: str | None = None
+    live_voice_cloudflare_api_token: SecretStr | None = None
+    live_voice_azure_speech_key: SecretStr | None = None
+    live_voice_azure_speech_region: str | None = None
     live_voice_max_session_seconds: int = 120
     live_voice_daily_budget_seconds: int = 300
+    live_voice_max_turns_per_session: int = 6
+    live_voice_vad_threshold: int = 260
     device_api_token: SecretStr | None = None
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
