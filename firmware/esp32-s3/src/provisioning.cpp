@@ -36,6 +36,7 @@ String token;
 String pendingDevice;
 String pendingCode;
 bool portalStarted = false;
+StatusExtras statusExtras = nullptr;
 bool bleStarted = false;
 bool wifiAttempting = false;
 bool provisioned = false;
@@ -153,7 +154,7 @@ void configurePortalRoutes() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10243a">
-<title>Connect Deniska</title>
+<title>Deniska device</title>
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}
 body{font:16px system-ui,sans-serif;max-width:460px;margin:28px auto;padding:0 18px;color:#172536;background:#f5f8fa}
@@ -168,10 +169,26 @@ button{cursor:pointer;border:0;border-radius:9px;padding:12px 14px;font:inherit;
 .password-wrap{display:flex;gap:8px}.password-wrap input{flex:1;min-width:0}.password-wrap button{background:#e9eff3}
 .hint{font-size:13px;color:#596b7b;margin:9px 0}
 #message{font-size:14px;min-height:22px;margin-top:14px}
+body{max-width:760px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+header h1{margin:0}#updated{font-size:13px;color:#596b7b}
+#overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px}
+.card{background:#fff;padding:16px;border-radius:14px;box-shadow:0 4px 20px #10243a12}
+.card h2{font-size:15px;margin:0 0 10px;color:#10243a}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-top:1px solid #eef2f5}
+.kv:first-of-type{border-top:0}.kv span:first-child{color:#596b7b}
+.kv span:last-child{text-align:right;word-break:break-all;font-weight:600}
+.ok{color:#087e69}.warn{color:#a86b00}.bad{color:#b42318}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:currentColor}
+#offline{display:none;background:#fdecea;color:#b42318;padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:14px}
 </style>
 </head>
-<body><main>
-<h1>Connect Deniska to Wi-Fi</h1>
+<body>
+<header><h1>Deniska device</h1><span id="updated">Loading status…</span></header>
+<div id="offline" role="alert">Lost contact with the board. Reconnect to DENISKA-SETUP or your home Wi-Fi.</div>
+<section id="overview" aria-live="polite"></section>
+<main>
+<h1>Wi-Fi setup</h1>
 <p>Select your home Wi-Fi network. Deniska supports <b>2.4 GHz Wi-Fi only</b>.</p>
 <form method="POST" action="/configure" id="wifiForm">
 <label for="ssid">Available 2.4 GHz networks</label>
@@ -247,6 +264,74 @@ document.getElementById('wifiForm').addEventListener('submit',e=>{
  connect.disabled=true;connect.textContent='Connecting…';message.textContent='Sending Wi-Fi details to Deniska…';
 });
 scan();
+const overview=document.getElementById('overview');
+function uptime(s){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return(d?d+'d ':'')+(h?h+'h ':'')+m+'m '+(s%60)+'s';}
+function signal(r){return r>=-60?['Strong','ok']:r>=-72?['Fair','warn']:['Weak','bad'];}
+function yes(v,good,bad){return v?[good||'Yes','ok']:[bad||'No','bad'];}
+function card(title,rows){
+ const c=document.createElement('div');c.className='card';
+ const h=document.createElement('h2');h.textContent=title;c.append(h);
+ rows.forEach(([k,v,cls])=>{
+  const r=document.createElement('div');r.className='kv';
+  const a=document.createElement('span');a.textContent=k;
+  const b=document.createElement('span');
+  if(cls){b.className=cls;const d=document.createElement('i');d.className='dot';b.append(d);}
+  b.append(document.createTextNode(v===undefined||v===null||v===''?'—':String(v)));
+  r.append(a,b);c.append(r);
+ });
+ return c;
+}
+function render(s){
+ const w=s.wifi||{},p=s.pairing||{},v=s.voice||{},c=s.camera||{},hb=s.heartbeat||{},ap=s.setup_ap||{};
+ const sig=w.connected?signal(w.rssi):null;
+ const mode={paired:['Paired to an account','ok'],shared_key:['Account-free (shared key)','ok'],unavailable:['Unavailable','bad']}[v.mode]||['Unknown','warn'];
+ const session=v.button_session?'Running (BOOT button)':v.web_session?'Running (website)':'Idle — press BOOT to talk';
+ const hbText=hb.last_http?('HTTP '+hb.last_http+(hb.seconds_ago!==undefined?' · '+hb.seconds_ago+' s ago':'')):'Not sent yet';
+ const hbCls=hb.last_http===200?'ok':hb.last_http?'bad':'warn';
+ const reset=s.reset_reason||'';
+ const resetCls=/brownout|crash|watchdog/.test(reset)?'bad':'';
+ let host=s.backend||'';try{host=new URL(s.backend).host;}catch(e){}
+ overview.replaceChildren(
+  card('Wi-Fi',[
+   ['Status',...yes(w.connected,'Connected','Not connected')],
+   ['Network',w.connected?s.ssid:(w.saved_network||'None saved')],
+   ['IP address',s.ip],
+   ['Signal',sig?w.rssi+' dBm · '+sig[0]:'',sig?sig[1]:''],
+   ['Channel',w.channel],['Gateway',w.gateway],['MAC',w.mac]]),
+  card('Account & pairing',[
+   ['Paired',p.paired?'Yes':'Not paired',p.paired?'ok':'warn'],
+   ['Device ID',p.device_id?p.device_id.slice(0,8)+'…':''],
+   ['Pairing in progress',p.claim_pending?'Yes':'No'],
+   ['Bluetooth pairing',p.ble_advertising?'On (Deniska-S3-SETUP)':'Off']]),
+  card('Voice',[
+   ['Mode',...mode],['Session',session,v.button_session||v.web_session?'ok':''],
+   ['Stream',v.stream],['Microphone',v.microphone],['Speaker',v.speaker]]),
+  card('Server',[
+   ['Backend',host],
+   ['Clock synced',...yes(s.clock_synced,'Yes (HTTPS ready)','Not yet')],
+   ['Last heartbeat',hbText,hbCls]]),
+  card('Camera',[
+   ['Status',(c.status||'').replace(/_/g,' ')],['Camera IP',c.ip],
+   ['Camera Wi-Fi',...yes(c.wifi,'Connected','Not connected')],
+   ['Streaming',c.server_connected?'Yes':'No']]),
+  card('Board',[
+   ['Firmware',s.firmware],['Chip',s.chip],['Uptime',s.uptime_s!==undefined?uptime(s.uptime_s):''],
+   ['Free memory',s.free_heap?Math.round(s.free_heap/1024)+' KB':''],
+   ['Free PSRAM',s.free_psram?Math.round(s.free_psram/1024)+' KB':''],
+   ['Last restart',reset,resetCls],
+   ['Setup hotspot',ap.active?(ap.ssid+' · '+ap.clients+' connected'):'Off']])
+ );
+}
+async function refreshStatus(){
+ try{
+  const r=await fetch('/status',{cache:'no-store'});
+  if(!r.ok)throw new Error();
+  render(await r.json());
+  document.getElementById('offline').style.display='none';
+  document.getElementById('updated').textContent='Updated '+new Date().toLocaleTimeString();
+ }catch(e){document.getElementById('offline').style.display='block';}
+}
+refreshStatus();setInterval(refreshStatus,3000);
 </script>
 </body></html>
 )HTML";
@@ -313,6 +398,30 @@ scan();
         } else {
             status["state"] = "waiting";
         }
+        const bool connected = WiFi.status() == WL_CONNECTED;
+        JsonObject wifi = status["wifi"].to<JsonObject>();
+        wifi["connected"] = connected;
+        wifi["saved_network"] = ssid;
+        if (connected) {
+            wifi["rssi"] = WiFi.RSSI();
+            wifi["channel"] = WiFi.channel();
+            wifi["gateway"] = WiFi.gatewayIP().toString();
+        }
+        wifi["mac"] = WiFi.macAddress();
+        JsonObject ap = status["setup_ap"].to<JsonObject>();
+        ap["active"] = portalStarted;
+        ap["ssid"] = "DENISKA-SETUP";
+        ap["ip"] = WiFi.softAPIP().toString();
+        ap["clients"] = WiFi.softAPgetStationNum();
+        status["clock_synced"] = clockReady;
+        if (clockReady) status["time_epoch"] = (long)time(nullptr);
+        JsonObject pairing = status["pairing"].to<JsonObject>();
+        pairing["paired"] = !token.isEmpty();
+        pairing["device_id"] = device;
+        pairing["claim_pending"] = !pendingDevice.isEmpty();
+        pairing["ble_advertising"] = bleStarted;
+        status["backend"] = apiBase;
+        if (statusExtras) statusExtras(status.as<JsonObject>());
         String response;
         serializeJson(status, response);
         portal.sendHeader("Cache-Control", "no-store");
@@ -628,6 +737,7 @@ void update() {
 }
 
 bool ready() { return WiFi.status() == WL_CONNECTED && clockReady && !token.isEmpty(); }
+void setStatusExtras(StatusExtras fill) { statusExtras = fill; }
 bool online() { return WiFi.status() == WL_CONNECTED && clockReady; }
 const String& wifiSsid() { return ssid; }
 const String& wifiPassword() { return password; }

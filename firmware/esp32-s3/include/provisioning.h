@@ -1,5 +1,6 @@
 #pragma once
 #include <Arduino.h>
+#include <ArduinoJson.h>
 
 namespace DeniskaProvisioning {
 void begin(const char* apiBaseUrl);
@@ -11,4 +12,7 @@ const String& deviceId();
 const String& deviceToken();
 const String& wifiSsid();
 const String& wifiPassword();
+// Lets the main sketch add audio/voice/camera details to the setup page's /status.
+using StatusExtras = void (*)(JsonObject status);
+void setStatusExtras(StatusExtras fill);
 }

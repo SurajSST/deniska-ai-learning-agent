@@ -46,6 +46,9 @@ constexpr unsigned long LOCAL_VOICE_MAX_MS = 130000;
 bool localVoiceActive = false;
 unsigned long localVoiceStartedAt = 0;
 uint32_t localVoiceDisconnects = 0;
+// Last backend heartbeat, for the setup page (written by the network task).
+volatile int lastHeartbeatHttp = 0;
+volatile unsigned long lastHeartbeatAtMs = 0;
 String cameraStatus = "waiting_for_cam";
 String cameraIp;
 bool cameraWifiConnected = false;
@@ -349,6 +352,8 @@ void sendHeartbeat(const NetworkSnapshot& snap) {
     serializeJson(payload, body);
     const int statusCode = http.POST(body);
     Serial.printf("Owned-device heartbeat: HTTP %d\n", statusCode);
+    lastHeartbeatHttp = statusCode;
+    lastHeartbeatAtMs = millis();
     http.end();
 }
 
@@ -483,6 +488,50 @@ String voiceToken() {
     return String();
 }
 
+const char* resetReasonText() {
+    switch (esp_reset_reason()) {
+        case ESP_RST_POWERON: return "power on / RST button";
+        case ESP_RST_SW: return "software restart";
+        case ESP_RST_PANIC: return "crash (panic)";
+        case ESP_RST_INT_WDT:
+        case ESP_RST_TASK_WDT:
+        case ESP_RST_WDT: return "watchdog";
+        case ESP_RST_BROWNOUT: return "brownout (weak power)";
+        case ESP_RST_DEEPSLEEP: return "deep sleep wake";
+        default: return "other";
+    }
+}
+
+// Board details shown on the http://192.168.4.1 status page.
+void fillBoardStatus(JsonObject status) {
+    status["firmware"] = FIRMWARE_VERSION;
+    status["chip"] = ESP.getChipModel();
+    status["uptime_s"] = millis() / 1000;
+    status["free_heap"] = ESP.getFreeHeap();
+    status["free_psram"] = ESP.getFreePsram();
+    status["reset_reason"] = resetReasonText();
+
+    JsonObject voice = status["voice"].to<JsonObject>();
+    const bool paired = DeniskaProvisioning::ready();
+    voice["mode"] = paired ? "paired" : (voiceToken().length() ? "shared_key" : "unavailable");
+    voice["button_session"] = localVoiceActive;
+    voice["web_session"] = static_cast<bool>(liveSessionActive);
+    voice["stream"] = DeniskaAudio::streamStatus();
+    voice["microphone"] = DeniskaAudio::microphoneStatus();
+    voice["speaker"] = DeniskaAudio::speakerStatus();
+
+    JsonObject camera = status["camera"].to<JsonObject>();
+    camera["status"] = cameraStatus;
+    camera["ip"] = cameraIp;
+    camera["wifi"] = cameraWifiConnected;
+    camera["enabled"] = cameraEnabled;
+    camera["server_connected"] = cameraServerConnected;
+
+    JsonObject heartbeat = status["heartbeat"].to<JsonObject>();
+    heartbeat["last_http"] = static_cast<int>(lastHeartbeatHttp);
+    if (lastHeartbeatAtMs) heartbeat["seconds_ago"] = (millis() - lastHeartbeatAtMs) / 1000;
+}
+
 void updateVoiceButton(bool canTalk) {
     static bool lastLevel = HIGH;
     static unsigned long lastChangeAt = 0;
@@ -527,6 +576,7 @@ void setup() {
     Serial1.begin(115200, SERIAL_8N1, DENISKA_CAM_UART_RX_PIN, DENISKA_CAM_UART_TX_PIN);
     Serial.printf("Camera UART bridge ready (S3 TX GPIO%d / RX GPIO%d to CAM U0R/U0T).\n",
                   DENISKA_CAM_UART_TX_PIN, DENISKA_CAM_UART_RX_PIN);
+    DeniskaProvisioning::setStatusExtras(fillBoardStatus);
     DeniskaProvisioning::begin(DENISKA_API_BASE_URL);
     netMutex = xSemaphoreCreateMutex();
     incomingCmdQueue = xQueueCreate(8, sizeof(QueuedCommand));
