@@ -468,6 +468,11 @@ void startBle() {
     server->start();
     NimBLEAdvertising* advertising = NimBLEDevice::getAdvertising();
     advertising->addServiceUUID(SERVICE_UUID);
+    // NimBLE 2.x does not advertise the device name by default, and the web page
+    // finds the board by name. Flags + 128-bit UUID fill the 31-byte packet,
+    // so the name goes in the scan response.
+    advertising->enableScanResponse(true);
+    advertising->setName("Deniska-S3-SETUP");
     advertising->start();
     bleStarted = true;
     setupStartedAt = millis();
