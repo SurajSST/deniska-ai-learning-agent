@@ -532,6 +532,28 @@ void fillBoardStatus(JsonObject status) {
     if (lastHeartbeatAtMs) heartbeat["seconds_ago"] = (millis() - lastHeartbeatAtMs) / 1000;
 }
 
+// Starts or stops an on-device voice session (BOOT button or status-page button).
+// Returns whether a session is active afterwards.
+bool setLocalVoice(bool start, const char* source) {
+    if (!start) {
+        if (localVoiceActive) Serial.printf("Voice (%s): session stopped.\n", source);
+        localVoiceActive = false;
+        return false;
+    }
+    if (localVoiceActive) return true;
+    if (voiceToken().length() == 0) {
+        Serial.printf("Voice (%s): not online, or not paired and no shared key in secrets.h.\n", source);
+        return false;
+    }
+    localVoiceActive = true;
+    localVoiceStartedAt = millis();
+    localVoiceDisconnects = DeniskaAudio::disconnectCount();
+    Serial.printf("Voice (%s): session started.\n", source);
+    return true;
+}
+
+bool setVoiceFromPage(bool start) { return setLocalVoice(start, "status page"); }
+
 void updateVoiceButton(bool canTalk) {
     static bool lastLevel = HIGH;
     static unsigned long lastChangeAt = 0;
@@ -540,27 +562,15 @@ void updateVoiceButton(bool canTalk) {
     if (level != lastLevel && now - lastChangeAt >= VOICE_BUTTON_DEBOUNCE_MS) {
         lastChangeAt = now;
         lastLevel = level;
-        if (level == LOW) {  // pressed
-            if (localVoiceActive) {
-                localVoiceActive = false;
-                Serial.println("Voice button: session stopped.");
-            } else if (!canTalk) {
-                Serial.println("Voice button: not online, or not paired and no shared key in secrets.h.");
-            } else {
-                localVoiceActive = true;
-                localVoiceStartedAt = now;
-                localVoiceDisconnects = DeniskaAudio::disconnectCount();
-                Serial.println("Voice button: session started. Press again to stop.");
-            }
-        }
+        if (level == LOW) setLocalVoice(!localVoiceActive, "BOOT button");  // pressed
     }
-    // A button session ends when the server closes it (time/turn/daily limit or a
+    // A local session ends when the server closes it (time/turn/daily limit or a
     // failed connect) so the audio code never loops reconnecting on its own.
     if (localVoiceActive &&
         (DeniskaAudio::disconnectCount() != localVoiceDisconnects ||
          now - localVoiceStartedAt >= LOCAL_VOICE_MAX_MS || !canTalk)) {
         localVoiceActive = false;
-        Serial.println("Voice button: session ended.");
+        Serial.println("Voice: session ended.");
     }
 }
 } // namespace
@@ -577,6 +587,7 @@ void setup() {
     Serial.printf("Camera UART bridge ready (S3 TX GPIO%d / RX GPIO%d to CAM U0R/U0T).\n",
                   DENISKA_CAM_UART_TX_PIN, DENISKA_CAM_UART_RX_PIN);
     DeniskaProvisioning::setStatusExtras(fillBoardStatus);
+    DeniskaProvisioning::setVoiceControl(setVoiceFromPage);
     DeniskaProvisioning::begin(DENISKA_API_BASE_URL);
     netMutex = xSemaphoreCreateMutex();
     incomingCmdQueue = xQueueCreate(8, sizeof(QueuedCommand));

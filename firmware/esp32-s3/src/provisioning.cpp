@@ -37,6 +37,7 @@ String pendingDevice;
 String pendingCode;
 bool portalStarted = false;
 StatusExtras statusExtras = nullptr;
+VoiceControl voiceControl = nullptr;
 bool bleStarted = false;
 bool wifiAttempting = false;
 bool provisioned = false;
@@ -180,12 +181,20 @@ header h1{margin:0}#updated{font-size:13px;color:#596b7b}
 .kv span:last-child{text-align:right;word-break:break-all;font-weight:600}
 .ok{color:#087e69}.warn{color:#a86b00}.bad{color:#b42318}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:currentColor}
+.talkbox{background:#fff;padding:16px;border-radius:14px;box-shadow:0 4px 20px #10243a12;margin-bottom:12px;text-align:center}
+#talk{width:100%;padding:18px;font-size:19px;background:#087e69;color:#fff}
+#talk.stop{background:#b42318}#talk:disabled{background:#9aa8b7;cursor:not-allowed}
+#talkHint{font-size:13px;color:#596b7b;margin:9px 0 0}
 #offline{display:none;background:#fdecea;color:#b42318;padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:14px}
 </style>
 </head>
 <body>
 <header><h1>Deniska device</h1><span id="updated">Loading status…</span></header>
 <div id="offline" role="alert">Lost contact with the board. Reconnect to DENISKA-SETUP or your home Wi-Fi.</div>
+<div class="talkbox">
+<button id="talk" type="button" disabled>Start talking</button>
+<p id="talkHint">Checking voice…</p>
+</div>
 <section id="overview" aria-live="polite"></section>
 <main>
 <h1>Wi-Fi setup</h1>
@@ -281,11 +290,40 @@ function card(title,rows){
  });
  return c;
 }
+const talk=document.getElementById('talk'),talkHint=document.getElementById('talkHint');
+let talkActive=false,talkBusy=false;
+function renderTalk(v){
+ if(talkBusy)return;
+ talkActive=!!v.button_session;
+ talk.classList.toggle('stop',talkActive);
+ if(v.mode==='unavailable'){
+  talk.disabled=true;talk.textContent='Start talking';
+  talkHint.textContent='Voice unavailable: the board needs Wi-Fi and either pairing or a shared key.';
+ }else if(v.web_session){
+  talk.disabled=true;talk.textContent='Session started from website';
+  talkHint.textContent='Stop it from the website, or wait for it to end.';
+ }else{
+  talk.disabled=false;talk.textContent=talkActive?'Stop talking':'Start talking';
+  talkHint.textContent=talkActive?'Listening. Ask your question. Up to 6 questions or 2 minutes.':'Tap, then ask your question out loud. The BOOT button does the same.';
+ }
+}
+talk.addEventListener('click',async()=>{
+ talkBusy=true;talk.disabled=true;
+ const want=talkActive?'stop':'start';
+ talk.textContent=want==='start'?'Starting…':'Stopping…';
+ try{
+  const r=await fetch('/voice',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'action='+want});
+  const d=await r.json();
+  if(want==='start'&&!d.active)talkHint.textContent='Could not start voice. Check Wi-Fi and the Voice card below.';
+ }catch(e){talkHint.textContent='Could not reach the board.';}
+ talkBusy=false;refreshStatus();
+});
 function render(s){
+ renderTalk(s.voice||{});
  const w=s.wifi||{},p=s.pairing||{},v=s.voice||{},c=s.camera||{},hb=s.heartbeat||{},ap=s.setup_ap||{};
  const sig=w.connected?signal(w.rssi):null;
  const mode={paired:['Paired to an account','ok'],shared_key:['Account-free (shared key)','ok'],unavailable:['Unavailable','bad']}[v.mode]||['Unknown','warn'];
- const session=v.button_session?'Running (BOOT button)':v.web_session?'Running (website)':'Idle — press BOOT to talk';
+ const session=v.button_session?'Running (button)':v.web_session?'Running (website)':'Idle';
  const hbText=hb.last_http?('HTTP '+hb.last_http+(hb.seconds_ago!==undefined?' · '+hb.seconds_ago+' s ago':'')):'Not sent yet';
  const hbCls=hb.last_http===200?'ok':hb.last_http?'bad':'warn';
  const reset=s.reset_reason||'';
@@ -426,6 +464,23 @@ refreshStatus();setInterval(refreshStatus,3000);
         serializeJson(status, response);
         portal.sendHeader("Cache-Control", "no-store");
         portal.send(200, "application/json", response);
+    });
+
+    // Start/Stop talking from the status page. POST only, so a link or a page
+    // preload cannot start a session (and spend voice quota) by accident.
+    portal.on("/voice", HTTP_POST, []() {
+        if (!voiceControl) {
+            portal.send(503, "application/json", "{\"error\":\"voice control unavailable\"}");
+            return;
+        }
+        const String action = portal.arg("action");
+        if (action != "start" && action != "stop") {
+            portal.send(400, "application/json", "{\"error\":\"action must be start or stop\"}");
+            return;
+        }
+        const bool active = voiceControl(action == "start");
+        portal.sendHeader("Cache-Control", "no-store");
+        portal.send(200, "application/json", active ? "{\"active\":true}" : "{\"active\":false}");
     });
 
     portal.on("/configure", HTTP_POST, []() {
@@ -738,6 +793,7 @@ void update() {
 
 bool ready() { return WiFi.status() == WL_CONNECTED && clockReady && !token.isEmpty(); }
 void setStatusExtras(StatusExtras fill) { statusExtras = fill; }
+void setVoiceControl(VoiceControl control) { voiceControl = control; }
 bool online() { return WiFi.status() == WL_CONNECTED && clockReady; }
 const String& wifiSsid() { return ssid; }
 const String& wifiPassword() { return password; }

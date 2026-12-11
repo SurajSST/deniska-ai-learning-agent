@@ -15,4 +15,7 @@ const String& wifiPassword();
 // Lets the main sketch add audio/voice/camera details to the setup page's /status.
 using StatusExtras = void (*)(JsonObject status);
 void setStatusExtras(StatusExtras fill);
+// Lets the status page's Start/Stop talking button control voice. Returns the new state.
+using VoiceControl = bool (*)(bool start);
+void setVoiceControl(VoiceControl control);
 }
