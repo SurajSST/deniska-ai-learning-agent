@@ -4,7 +4,7 @@
 // INMP441: SCK=GPIO4, WS=GPIO5, SD=GPIO6.
 // MAX98357A: BCLK=GPIO15, LRC=GPIO16, DIN=GPIO17.
 // Separate I2S controllers keep 16 kHz input and 24 kHz output clocks independent.
-// UART bridge: S3 GPIO18 TX -> CAM GPIO13 RX; S3 GPIO8 RX <- CAM GPIO14 TX.
+// UART bridge: S3 GPIO1 TX -> CAM U0R/GPIO3 RX; S3 GPIO2 RX <- CAM U0T/GPIO1 TX.
 // Connect GND between both boards. These UART pins must match the firmware defaults.
 // Optional: connect MAX98357A SD_MODE to GPIO7 for hardware amplifier shutdown.
 #define DENISKA_I2S_MIC_BCLK_PIN 4

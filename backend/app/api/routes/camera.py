@@ -2,6 +2,7 @@ import asyncio
 import base64
 import sqlite3
 import time
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Request, UploadFile
 from sqlalchemy import select
@@ -14,7 +15,8 @@ from backend.app.core.admin_store import AdminStore
 from backend.app.core.config import settings
 from backend.app.api.routes.devices import require_device_token
 from backend.app.students.database import get_db
-from backend.app.students.models import StudentDevice
+from backend.app.students.models import StudentAccount, StudentDevice
+from backend.app.students.security import get_current_student
 from backend.app.providers.openai_compatible import (
     ProviderConfigurationError,
     ProviderRequestError,
@@ -222,6 +224,54 @@ async def camera_live_status(device_id: str):
     }
 
 
+@router.get("/student/devices/{device_id}/camera/live")
+async def student_camera_live(
+    device_id: UUID,
+    student: StudentAccount = Depends(get_current_student),
+    db: Session = Depends(get_db),
+):
+    """Stream only the signed-in student's paired camera's latest transient JPEG frames."""
+    device = db.scalar(select(StudentDevice).where(
+        StudentDevice.id == str(device_id),
+        StudentDevice.user_id == student.id,
+        StudentDevice.device_family == "esp32-s3",
+        StudentDevice.status == "claimed",
+        StudentDevice.revoked_at.is_(None),
+    ))
+    if device is None:
+        raise HTTPException(404, "Paired camera device not found.")
+
+    async def frames():
+        boundary = b"--deniska-frame\r\n"
+        last_sent = 0.0
+        disconnected_at = time.monotonic()
+        while True:
+            item = _live_camera_frames.get(device.id)
+            now = time.monotonic()
+            if item and now - item[0] <= LIVE_FRAME_TTL_SECONDS:
+                timestamp, jpeg = item
+                if timestamp != last_sent:
+                    last_sent = timestamp
+                    disconnected_at = now
+                    yield (
+                        boundary
+                        + b"Content-Type: image/jpeg\r\n"
+                        + f"Content-Length: {len(jpeg)}\r\n\r\n".encode("ascii")
+                        + jpeg
+                        + b"\r\n"
+                    )
+            elif now - disconnected_at > LIVE_FRAME_TTL_SECONDS:
+                yield b"--deniska-frame\r\nContent-Type: text/plain\r\n\r\nwaiting for camera\r\n"
+                disconnected_at = now
+            await asyncio.sleep(0.1)
+
+    return StreamingResponse(
+        frames(),
+        media_type="multipart/x-mixed-replace; boundary=deniska-frame",
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
 @router.post("/device/camera/live-frame")
 async def camera_live_frame_ingest(
     request: Request,
@@ -254,7 +304,12 @@ async def camera_live_frame_ingest(
         raise HTTPException(401, "Invalid or revoked device credentials.")
     if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "image/jpeg":
         raise HTTPException(415, "Camera frames must use image/jpeg.")
-    frame = await request.body()
+    frame_parts = bytearray()
+    async for chunk in request.stream():
+        if len(frame_parts) + len(chunk) > MAX_STREAM_FRAME_BYTES:
+            raise HTTPException(413, "Camera frame exceeds the 512 KB limit.")
+        frame_parts.extend(chunk)
+    frame = bytes(frame_parts)
     if not frame:
         raise HTTPException(400, "Empty camera frame.")
     if len(frame) > MAX_STREAM_FRAME_BYTES:

@@ -4,15 +4,18 @@
 #include <esp_camera.h>
 #include <esp_http_server.h>
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
 #include <cstring>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
+#include "../../esp32-s3/include/server_root_ca.h"
 
 static httpd_handle_t camera_httpd = nullptr;
 static camera_config_t savedCameraConfig = {};
 static bool cameraInitialized = false;
 static volatile bool streamActive = false;
-static volatile bool remoteEnabled = true;
+static volatile bool remoteEnabled = false;
 static unsigned long lastCameraUseAt = 0;
 static constexpr unsigned long CAMERA_IDLE_TIMEOUT_MS = 15000;
 
@@ -93,7 +96,7 @@ static esp_err_t streamHandler(httpd_req_t *req) {
     return ESP_OK;
 }
 
-void startCameraWebServer(const camera_config_t& config) {
+bool startCameraWebServer(const camera_config_t& config) {
     savedCameraConfig = config;
     httpd_config_t serverConfig = HTTPD_DEFAULT_CONFIG();
     serverConfig.server_port = 80;
@@ -115,8 +118,10 @@ void startCameraWebServer(const camera_config_t& config) {
         httpd_register_uri_handler(camera_httpd, &captureUri);
         httpd_register_uri_handler(camera_httpd, &streamUri);
         Serial.println("Camera HTTP server ready; sensor remains powered down until /stream or /capture.");
+        return true;
     } else {
         Serial.println("Camera web server failed to start.");
+        return false;
     }
 }
 
@@ -142,4 +147,50 @@ void setCameraRemoteEnabled(bool enabled) {
 
 bool cameraRemoteEnabled() {
     return remoteEnabled;
+}
+
+bool uploadCameraFrame(const char* apiBaseUrl, const char* deviceId,
+                       const char* deviceToken, const char* cameraId) {
+    if (!remoteEnabled || WiFi.status() != WL_CONNECTED || !apiBaseUrl ||
+        !deviceId || !deviceToken || !cameraId || !deviceId[0] ||
+        !deviceToken[0] || !apiBaseUrl[0]) {
+        return false;
+    }
+    if (!ensureCameraReady()) return false;
+
+    camera_fb_t* frame = esp_camera_fb_get();
+    if (!frame) {
+        Serial.println("Camera frame capture failed.");
+        return false;
+    }
+    if (frame->format != PIXFORMAT_JPEG || frame->len < 3 || frame->len > 512 * 1024) {
+        esp_camera_fb_return(frame);
+        Serial.println("Camera frame rejected by JPEG/size limit.");
+        return false;
+    }
+
+    String base = apiBaseUrl;
+    while (base.endsWith("/")) base.remove(base.length() - 1);
+    const String url = base + "/api/v1/device/camera/live-frame";
+    WiFiClientSecure client;
+    client.setCACert(DENISKA_SERVER_ROOT_CA);
+    HTTPClient http;
+    http.setTimeout(6000);
+    if (!http.begin(client, url)) {
+        esp_camera_fb_return(frame);
+        return false;
+    }
+    http.addHeader("Content-Type", "image/jpeg");
+    http.addHeader("X-Device-ID", deviceId);
+    http.addHeader("X-Device-Token", deviceToken);
+    http.addHeader("X-Camera-ID", cameraId);
+    const int code = http.POST(frame->buf, frame->len);
+    http.end();
+    esp_camera_fb_return(frame);
+    lastCameraUseAt = millis();
+    if (code != 200) {
+        Serial.printf("Live camera upload failed: HTTP %d\n", code);
+        return false;
+    }
+    return true;
 }

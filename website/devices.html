@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#07111e"><link rel="manifest" href="manifest.json"><title>Connect Deniska ESP32-S3 | Deniska</title>
 <style>
 :root{color-scheme:dark;--bg:#07111e;--panel:#122238;--ink:#f3f7ff;--muted:#b6c4d8;--mint:#8df0cf;--line:#ffffff20;--red:#ffb5b5}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#23476b 0,transparent 36%),var(--bg);color:var(--ink);font:15px/1.65 system-ui,sans-serif}.wrap{width:min(850px,calc(100% - 30px));margin:auto}header{border-bottom:1px solid var(--line)}nav{height:64px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:800;color:var(--ink);text-decoration:none}a{color:var(--mint)}main{padding:36px 0 65px}.eyebrow{font-size:11px;letter-spacing:.15em;color:var(--mint);font-weight:800;text-transform:uppercase}h1{font-size:clamp(32px,6vw,46px);line-height:1.08;margin:8px 0 12px}.muted{color:var(--muted)}.panel{background:linear-gradient(145deg,#172940,#0e1a2b);border:1px solid var(--line);border-radius:17px;padding:20px;margin:14px 0}.notice{border-left:3px solid var(--mint);background:#0b1b2b;padding:12px 14px;color:var(--muted);border-radius:5px}.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}.field input{width:100%;padding:11px 12px;border-radius:10px;background:#081626;color:var(--ink);border:1px solid var(--line);font:inherit}.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--mint);color:#06151a;font-weight:800;cursor:pointer;margin:5px 5px 0 0}.btn.secondary{background:#1b3049;color:var(--ink);border:1px solid var(--line)}.btn.danger{background:#472b36;color:#ffe0e0}.hidden{display:none!important}.status{min-height:24px;color:var(--muted);white-space:pre-wrap}.code{font:700 24px ui-monospace,monospace;letter-spacing:.08em;overflow-wrap:anywhere;color:var(--mint)}.device{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.footer{margin-top:40px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:13px}code{overflow-wrap:anywhere;color:#d8f7ed}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#23476b 0,transparent 36%),var(--bg);color:var(--ink);font:15px/1.65 system-ui,sans-serif}.wrap{width:min(850px,calc(100% - 30px));margin:auto}header{border-bottom:1px solid var(--line)}nav{height:64px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:800;color:var(--ink);text-decoration:none}a{color:var(--mint)}main{padding:36px 0 65px}.eyebrow{font-size:11px;letter-spacing:.15em;color:var(--mint);font-weight:800;text-transform:uppercase}h1{font-size:clamp(32px,6vw,46px);line-height:1.08;margin:8px 0 12px}.muted{color:var(--muted)}.panel{background:linear-gradient(145deg,#172940,#0e1a2b);border:1px solid var(--line);border-radius:17px;padding:20px;margin:14px 0}.notice{border-left:3px solid var(--mint);background:#0b1b2b;padding:12px 14px;color:var(--muted);border-radius:5px}.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}.field input{width:100%;padding:11px 12px;border-radius:10px;background:#081626;color:var(--ink);border:1px solid var(--line);font:inherit}.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--mint);color:#06151a;font-weight:800;cursor:pointer;margin:5px 5px 0 0}.btn.secondary{background:#1b3049;color:var(--ink);border:1px solid var(--line)}.btn.danger{background:#472b36;color:#ffe0e0}.hidden{display:none!important}.status{min-height:24px;color:var(--muted);white-space:pre-wrap}.code{font:700 24px ui-monospace,monospace;letter-spacing:.08em;overflow-wrap:anywhere;color:var(--mint)}.device{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.camera-frame{display:block;width:min(100%,640px);aspect-ratio:4/3;object-fit:contain;background:#02060b;border:1px solid var(--line);border-radius:10px;margin-top:12px}.camera-frame.hidden{display:none}.footer{margin-top:40px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:13px}code{overflow-wrap:anywhere;color:#d8f7ed}
 </style>
 </head>
 <body>
@@ -91,7 +91,7 @@
         const hardware = device.hardware_status || {};
         const hardwareLine = document.createElement("p");
         hardwareLine.className = "muted";
-        hardwareLine.textContent = "Mic: " + (hardware.microphone || "unknown") + " · Speaker: " + (hardware.speaker || "unknown") + " · Camera: " + (hardware.camera || "unknown") + " · Audio: " + (hardware.audio_stream || "unknown");
+        hardwareLine.textContent = "Mic: " + (hardware.microphone || "unknown") + " · Speaker: " + (hardware.speaker || "unknown") + " · Camera: " + (hardware.camera || "unknown") + " · Camera server: " + (hardware.camera_server_connected ? "receiving" : "waiting") + " · Audio: " + (hardware.audio_stream || "unknown");
         const sessionButton = document.createElement("button");
         sessionButton.className = "btn secondary";
         sessionButton.textContent = hardware.session_active ? "Stop live session" : "Start live session";
@@ -142,6 +142,44 @@
             pingButton.disabled = false;
           }
         });
+        const cameraToggle = document.createElement("button");
+        cameraToggle.className = "btn secondary";
+        let cameraRequested = Boolean(hardware.camera_requested || hardware.camera_enabled);
+        cameraToggle.textContent = cameraRequested ? "Stop camera" : "Start live camera";
+        cameraToggle.disabled = device.device_family !== "esp32-s3" || device.status !== "claimed";
+        cameraToggle.addEventListener("click", async () => {
+          cameraToggle.disabled = true;
+          const command = cameraRequested ? "camera_stop" : "camera_start";
+          try {
+            await api("/student/devices/" + encodeURIComponent(device.id) + "/commands", {
+              method:"POST", body:JSON.stringify({command, payload:{}})
+            });
+            cameraRequested = !cameraRequested;
+            cameraToggle.textContent = cameraRequested ? "Stop camera" : "Start live camera";
+            showStatus("deviceStatus", cameraRequested
+              ? "Camera requested. The ESP32-S3 will pass setup to the ESP32-CAM over its wired link."
+              : "Camera stopped. No more frames will be sent.");
+          } catch (error) { showStatus("deviceStatus", error.message); }
+          finally { cameraToggle.disabled = false; }
+        });
+        const viewButton = document.createElement("button");
+        viewButton.className = "btn secondary";
+        viewButton.textContent = "View live camera";
+        const cameraFrame = document.createElement("img");
+        cameraFrame.className = "camera-frame hidden";
+        cameraFrame.alt = "On-demand live ESP32-CAM view. Frames are temporary and not recorded.";
+        viewButton.addEventListener("click", () => {
+          if (cameraFrame.classList.contains("hidden")) {
+            cameraFrame.src = "/api/v1/student/devices/" + encodeURIComponent(device.id) + "/camera/live";
+            cameraFrame.classList.remove("hidden");
+            viewButton.textContent = "Hide live camera";
+            showStatus("deviceStatus", "Live camera view opened. Start the camera if the view is waiting.");
+          } else {
+            cameraFrame.removeAttribute("src");
+            cameraFrame.classList.add("hidden");
+            viewButton.textContent = "View live camera";
+          }
+        });
         const revoke = document.createElement("button");
         revoke.className = "btn danger";
         revoke.textContent = "Revoke device";
@@ -150,7 +188,7 @@
           try { await api("/student/devices/" + encodeURIComponent(device.id), {method:"DELETE"}); showStatus("deviceStatus", "Device revoked."); await loadDevices(); }
           catch (error) { showStatus("deviceStatus", error.message); }
         });
-        card.append(title, details, hardwareLine, sessionButton, pingButton, revoke);
+        card.append(title, details, hardwareLine, sessionButton, cameraToggle, viewButton, cameraFrame, pingButton, revoke);
         list.append(card);
       });
     } catch (error) { showStatus("deviceStatus", error.message); }

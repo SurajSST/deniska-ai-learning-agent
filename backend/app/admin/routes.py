@@ -33,7 +33,7 @@ class LoginRequest(BaseModel):
 
 
 class AdminSettings(BaseModel):
-    provider: Literal["disabled", "gemini", "openai", "local"] = "gemini"
+    provider: Literal["disabled", "gemini", "openai", "local"] = "disabled"
     model: str = Field(default="", max_length=120)
     base_url: str = Field(default="", max_length=500)
     system_prompt: str = Field(default=SYSTEM_PROMPT, min_length=1, max_length=12000)

@@ -13,7 +13,7 @@ from backend.app.students.database import get_db
 from backend.app.students.models import StudentDevice
 from backend.app.core.config import settings
 from backend.app.voice.limits import VoiceQuotaExceeded, voice_limits
-from backend.app.voice.registry import get_live_voice_provider, list_voice_providers
+from backend.app.voice.registry import get_live_voice_provider, is_live_voice_available, list_voice_providers
 
 router = APIRouter(tags=["live-voice"])
 
@@ -64,15 +64,16 @@ async def live_voice(websocket: WebSocket, db: Session = Depends(get_db)):
     if not legacy_authorized and owned_device is None:
         await websocket.close(code=1008, reason="Device authentication failed")
         return
-    if not settings.live_voice_enabled:
-        await websocket.close(code=1013, reason="Live voice is disabled by the NPR 0 policy")
+    if settings.live_voice_provider == "gemini":
+        await websocket.close(code=1013, reason="Gemini Live is unavailable for this student-facing service")
         return
-    # Fail closed before reserving daily quota or accepting audio when no-billing
-    # free-tier eligibility has not been explicitly verified by the project owner.
     if not settings.live_voice_free_tier_confirmed:
         await websocket.close(code=1013, reason="No-billing free-tier eligibility is not verified")
         return
-    if settings.live_voice_provider != "gemini" or not settings.ai_api_key:
+    if not settings.live_voice_enabled:
+        await websocket.close(code=1013, reason="Live voice is disabled by the NPR 0 policy")
+        return
+    if not is_live_voice_available():
         await websocket.close(code=1013, reason="No eligible native voice provider is configured")
         return
     if settings.live_voice_max_session_seconds < 1 or settings.live_voice_daily_budget_seconds < 1:

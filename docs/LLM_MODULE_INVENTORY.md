@@ -1,6 +1,6 @@
 # Native voice and AI provider inventory
 
-Last reviewed: 2026-12-08.
+Last reviewed: 2026-12-11.
 
 ## Product rule
 
@@ -10,9 +10,13 @@ Deniska's primary conversational interface is native speech-to-speech. A provide
 
 | Provider | Capability | Project status |
 |---|---|---|
-| Gemini Live | Native real-time audio input/output | First adapter implemented; disabled until owner verifies NPR 0/no-card/no-billing eligibility and privacy terms |
+| Gemini Live | Native real-time audio input/output | Adapter placeholder retained but hard-disabled; current Gemini API age terms exclude a student-facing app likely accessed by under-18s |
 | OpenAI Realtime | Native real-time audio input/output | Listed as a future interface option but disabled because paid usage conflicts with NPR 0 |
 | Future providers | Must meet the same native audio contract | Add through the LiveVoiceProvider contract; never silently activate |
+
+Cloudflare Workers AI is a possible no-cost candidate, but it is not approved. The Workers Free plan has a 10,000-neuron daily allocation and requests fail at the limit; the Paid plan can charge beyond it. Cloudflare's Agents voice guide defaults to Deepgram Flux/Aura and automatically persists transcript history in Durable Object SQLite. The current catalog does not establish Nepali TTS quality or a complete native speech-to-speech path. Any use needs a separate student-data and provider-terms review, no-billing enforcement, and disabled transcript persistence. See [live voice readiness](LIVE_VOICE_READINESS.md).
+
+Google Custom Search JSON is closed to new customers and scheduled to end on 2027-01-01. Google Cloud Vision, Speech-to-Text, and Text-to-Speech free allowances are not hard no-billing limits; some require billing and/or charge for overages. They are not configured under the NPR 0 project rule. The Gemini API is hard-disabled under its current age terms for this student-facing service.
 
 ## Existing text AI
 
@@ -23,7 +27,7 @@ The existing text provider registry remains available for non-live backend tasks
 - Default live voice state is disabled.
 - Session maximum defaults to 120 seconds.
 - Local daily voice budget defaults to 300 seconds.
-- Only explicitly enabled, configured providers may connect.
+- No provider is currently eligible; the Gemini provider ID always reports disabled.
 - No paid fallback or billing activation.
 - The in-memory limiter is a development guard only; use shared storage before multi-worker deployment.
 

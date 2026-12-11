@@ -1,6 +1,6 @@
 # Deniska native live voice architecture
 
-Status: backend implementation foundation added; ESP32-S3 audio wiring has been reported connected and documented, but physical I2S operation, provider eligibility, and end-to-end device streaming are not yet verified.
+Status: ESP32-S3 audio firmware and its native-audio WebSocket foundation exist. The S3/CAM wiring is documented, but the S3 COM port, physical I2S path, server connection and end-to-end conversation are not verified. No student-suitable zero-cost live voice provider is currently approved.
 
 ## Required user experience
 
@@ -15,7 +15,7 @@ Deniska must behave like a live mobile voice conversation: continuous listening 
 5. ESP32-S3 buffers a small bounded amount and plays audio through I2S TX / MAX98357A.
 6. Interruption events flush the device playback buffer immediately.
 
-Gemini Live is the first provider adapter. Additional providers must implement the same LiveVoiceProvider / LiveVoiceSession contract and must genuinely support native audio-in/audio-out. Text-only, STT-only, and separate TTS pipelines are not eligible for this live provider list.
+The Gemini adapter is disabled and cannot be activated for this student-facing service under the current Gemini API age terms. OpenAI Realtime is metered and conflicts with the NPR 0 budget. A replacement must be suitable for a school-learning service, work within a hard no-billing limit, meet audio privacy requirements, support English and Nepali, and provide bidirectional low-latency audio. No current candidate meets that full set of requirements. See [live voice provider review](LIVE_VOICE_READINESS.md).
 
 ## Wire format and limits
 
@@ -43,13 +43,14 @@ See [ESP32-S3 audio hardware wiring](ESP32_S3_AUDIO_WIRING.md) for the complete 
 
 - Device authentication uses X-Device-Token in the WebSocket handshake.
 - Provider credentials stay server-side and never enter ESP firmware.
-- DENISKA_LIVE_VOICE_ENABLED=false by default.
+- Live voice is disabled by default; Gemini is blocked in code.
 - Do not enable a provider until the owner verifies no-card/no-billing access, free quota, latency from Nepal, data-use terms, and student privacy requirements.
 - No paid fallback, billing activation, automatic upgrades, or surprise charges.
 - No raw audio recording or persistent audio storage. Media is transient and processed only during an explicitly started session.
 
 ## Implementation status
 
-- Added provider contract, Gemini Live adapter, provider status endpoint, authenticated WebSocket route, session cap, and conservative in-memory daily limiter.
-- Hardware wiring has been documented; ESP32-S3 firmware still needs I2S capture/playback and WebSocket client implementation.
-- Compile and test firmware before any upload. Do not flash hardware or deploy until the device protocol is implemented, tests/builds pass, and the owner explicitly approves the action.
+- Added provider contract, disabled-provider status, authenticated device WebSocket route, session cap, and conservative in-memory daily limiter.
+- ESP32-S3 firmware contains the microphone/speaker WebSocket client and the startup greeting. Preserve the greeting data header and local device settings when updating firmware.
+- ESP32-CAM is configured to receive Wi-Fi and paired server details from the S3 over UART, then upload one transient JPEG per second only after an authenticated camera-start command. Compile and verify the updated firmware before flashing.
+- Remote camera start/stop and signed-in live-view controls are available in the device page. Physical camera, microphone, speaker and server round-trip still require end-to-end verification.

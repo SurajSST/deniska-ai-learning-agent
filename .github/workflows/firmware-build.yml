@@ -58,27 +58,6 @@ jobs:
           #define DENISKA_CAM_PIN_PCLK 22
           EOF
 
-      - name: Install offline speech synthesis tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y espeak-ng ffmpeg
-
-      - name: Generate bilingual English and Nepali startup audio
-        run: |
-          python scripts/generate_startup_greeting.py --output firmware/esp32-s3/src/startup_greeting_data.h
-
-      - name: Commit generated startup audio for local builds
-        if: github.event_name == 'push'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add firmware/esp32-s3/src/startup_greeting_data.h
-          if ! git diff --cached --quiet; then
-            git commit -m "Generate bilingual Deniska startup greeting audio"
-            git push origin HEAD:development
-          fi
-
       - name: Build ESP32-S3 main controller
         run: pio run -d firmware/esp32-s3 -e deniska_s3
 

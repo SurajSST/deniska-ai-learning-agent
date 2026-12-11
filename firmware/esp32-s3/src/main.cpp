@@ -13,10 +13,10 @@
 #include "server_root_ca.h"
 
 #ifndef DENISKA_CAM_UART_TX_PIN
-#define DENISKA_CAM_UART_TX_PIN 18
+#define DENISKA_CAM_UART_TX_PIN 1
 #endif
 #ifndef DENISKA_CAM_UART_RX_PIN
-#define DENISKA_CAM_UART_RX_PIN 8
+#define DENISKA_CAM_UART_RX_PIN 2
 #endif
 
 #ifndef DENISKA_API_BASE_URL
@@ -24,7 +24,7 @@
 #endif
 
 namespace {
-constexpr char FIRMWARE_VERSION[] = "0.4.1";
+constexpr char FIRMWARE_VERSION[] = "0.4.2";
 constexpr unsigned long HEARTBEAT_INTERVAL_MS = 30000;
 constexpr unsigned long SESSION_POLL_INTERVAL_MS = 5000;
 constexpr unsigned long CAMERA_CREDENTIAL_PUSH_MS = 10000;
@@ -37,6 +37,8 @@ bool liveSessionActive = false;
 String cameraStatus = "waiting_for_cam";
 String cameraIp;
 bool cameraWifiConnected = false;
+bool cameraEnabled = false;
+bool cameraServerConnected = false;
 uint32_t cameraAckSequence = 0;
 
 String sessionStateUrl() {
@@ -73,7 +75,7 @@ String makeRequestId() {
 }
 
 void handleCameraUartMessages() {
-    static char buffer[384];
+    static char buffer[768];
     static size_t length = 0;
     while (Serial1.available() > 0) {
         const char ch = static_cast<char>(Serial1.read());
@@ -88,9 +90,12 @@ void handleCameraUartMessages() {
                         cameraStatus = message["status"] | cameraStatus;
                         cameraIp = message["ip"] | cameraIp;
                         cameraWifiConnected = message["wifi_connected"] | cameraWifiConnected;
+                        cameraEnabled = message["camera_enabled"] | cameraEnabled;
+                        cameraServerConnected = message["server_connected"] | cameraServerConnected;
                         if (strcmp(type, "camera_ack") == 0) ++cameraAckSequence;
-                        Serial.printf("Camera report: %s, Wi-Fi %s, IP %s\\n",
-                            cameraStatus.c_str(), cameraWifiConnected ? "connected" : "disconnected", cameraIp.c_str());
+                        Serial.printf("Camera report: %s, Wi-Fi %s, server %s, IP %s\n",
+                            cameraStatus.c_str(), cameraWifiConnected ? "connected" : "disconnected",
+                            cameraServerConnected ? "receiving frames" : "waiting for frames", cameraIp.c_str());
                     }
                 }
             }
@@ -106,11 +111,26 @@ void handleCameraUartMessages() {
 
 void syncCameraCredentials() {
     const String& networkName = DeniskaProvisioning::wifiSsid();
-    if (networkName.isEmpty()) return;
     JsonDocument credentials;
+    if (networkName.isEmpty()) {
+        // Keep the UART link observable even before first Wi-Fi provisioning.
+        // This probe carries no credentials and lets the camera report whether
+        // the physical TX/RX path is working.
+        credentials["type"] = "camera_command";
+        credentials["command"] = "camera_status";
+        String probe;
+        serializeJson(credentials, probe);
+        Serial1.println(probe);
+        Serial.println("No saved Wi-Fi settings yet; requested camera status over UART.");
+        return;
+    }
     credentials["type"] = "wifi_config";
     credentials["ssid"] = networkName;
     credentials["password"] = DeniskaProvisioning::wifiPassword();
+    credentials["api_base_url"] = DENISKA_API_BASE_URL;
+    credentials["device_id"] = DeniskaProvisioning::deviceId();
+    credentials["device_token"] = DeniskaProvisioning::deviceToken();
+    credentials["camera_id"] = "deniska-cam";
     String line;
     serializeJson(credentials, line);
     Serial1.println(line);
@@ -167,6 +187,9 @@ void executeRemoteCommand(JsonObject command) {
         result["microphone"] = DeniskaAudio::microphoneStatus();
         result["speaker"] = DeniskaAudio::speakerStatus();
         result["audio_stream"] = DeniskaAudio::streamStatus();
+        result["camera"] = cameraStatus;
+        result["camera_wifi_connected"] = cameraWifiConnected;
+        result["camera_server_connected"] = cameraServerConnected;
     } else if (strcmp(name, "start_voice") == 0 || strcmp(name, "stop_voice") == 0) {
         result["session_active"] = strcmp(name, "start_voice") == 0;
         result["note"] = "Voice session state is controlled by the authenticated server.";
@@ -199,6 +222,7 @@ void executeRemoteCommand(JsonObject command) {
         result["camera_command_sent"] = name;
         result["camera_status"] = cameraStatus;
         result["camera_wifi_connected"] = cameraWifiConnected;
+        result["camera_server_connected"] = cameraServerConnected;
         result["camera_ip"] = cameraIp;
     } else {
         success = false;
@@ -246,7 +270,16 @@ void sendHeartbeat() {
     payload["wifi_rssi"] = WiFi.RSSI();
     payload["microphone_status"] = DeniskaAudio::microphoneStatus();
     payload["speaker_status"] = DeniskaAudio::speakerStatus();
-    payload["camera_status"] = cameraStatus;
+    const char* reportedCameraStatus = "unknown";
+    if (cameraStatus == "disabled") reportedCameraStatus = "disabled";
+    else if (cameraStatus == "error") reportedCameraStatus = "error";
+    else if (cameraEnabled && cameraWifiConnected)
+        reportedCameraStatus = cameraServerConnected ? "streaming" : "ready";
+    else if (!cameraWifiConnected && cameraStatus != "waiting_for_cam")
+        reportedCameraStatus = "offline";
+    payload["camera_status"] = reportedCameraStatus;
+    payload["camera_enabled"] = cameraEnabled;
+    payload["camera_server_connected"] = cameraServerConnected;
     payload["audio_stream_status"] = DeniskaAudio::streamStatus();
     String body;
     serializeJson(payload, body);
@@ -326,14 +359,18 @@ void handleSerialCommands() {
 void setup() {
     Serial.begin(115200);
     delay(300);
-    Serial.println("\nDeniska AI Learning Companion - ESP32-S3 client 0.4.0");
+    Serial.printf("\nDeniska AI Learning Companion - ESP32-S3 client %s\n", FIRMWARE_VERSION);
     Serial.println("INMP441/MAX98357A I2S audio path initializing.");
     DeniskaPeripherals::begin();
     DeniskaAudio::begin(DENISKA_API_BASE_URL);
-    DeniskaAudio::playStartupGreeting();
     Serial1.begin(115200, SERIAL_8N1, DENISKA_CAM_UART_RX_PIN, DENISKA_CAM_UART_TX_PIN);
-    Serial.println("Camera UART bridge ready (S3 TX GPIO18 / RX GPIO8 by default).");
+    Serial.println("Camera UART bridge ready (S3 TX GPIO1 / RX GPIO2 to CAM U0R/U0T).");
     DeniskaProvisioning::begin(DENISKA_API_BASE_URL);
+    // Push saved camera Wi-Fi/server setup before the local greeting playback.
+    // The greeting data and speaker configuration are unchanged; this prevents
+    // its blocking playback from delaying camera network setup after boot.
+    syncCameraCredentials();
+    DeniskaAudio::playStartupGreeting();
 }
 
 void loop() {

@@ -102,7 +102,7 @@ bool exchangeClaim() {
     JsonDocument body;
     body["device_id"] = pendingDevice;
     body["pairing_code"] = pendingCode;
-    body["firmware_version"] = "0.4.1";
+    body["firmware_version"] = "0.4.2";
     String request;
     serializeJson(body, request);
     int code = http.POST(request);

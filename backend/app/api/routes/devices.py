@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from backend.app.admin.auth import require_admin_session
 from backend.app.core.config import settings
 from backend.app.core.device_store import DeviceStore
+from backend.app.voice.registry import is_live_voice_available
 
 router = APIRouter(tags=["devices"])
 
@@ -21,6 +22,8 @@ class DeviceHeartbeat(BaseModel):
     microphone_status: Literal["ready", "error", "disabled", "unknown"] = "unknown"
     speaker_status: Literal["ready", "error", "disabled", "unknown"] = "unknown"
     camera_status: Literal["streaming", "ready", "offline", "error", "disabled", "unknown"] = "unknown"
+    camera_enabled: bool = False
+    camera_server_connected: bool = False
     audio_stream_status: Literal["sending", "receiving", "idle", "error", "unknown"] = "unknown"
 
 
@@ -105,6 +108,8 @@ class OwnedDeviceHeartbeat(BaseModel):
     microphone_status: Literal["ready", "error", "disabled", "unknown"] = "unknown"
     speaker_status: Literal["ready", "error", "disabled", "unknown"] = "unknown"
     camera_status: Literal["streaming", "ready", "offline", "error", "disabled", "unknown"] = "unknown"
+    camera_enabled: bool = False
+    camera_server_connected: bool = False
     audio_stream_status: Literal["sending", "receiving", "idle", "error", "unknown"] = "unknown"
 
 
@@ -263,12 +268,19 @@ def owned_device_heartbeat(
         raise HTTPException(401, "Invalid or revoked device credentials.")
     device.firmware_version = payload.firmware_version
     device.wifi_rssi = payload.wifi_rssi
-    device.hardware_status_json = json.dumps({
+    try:
+        health = json.loads(device.hardware_status_json or "{}")
+    except (ValueError, TypeError):
+        health = {}
+    health.update({
         "microphone": payload.microphone_status,
         "speaker": payload.speaker_status,
         "camera": payload.camera_status,
+        "camera_enabled": payload.camera_enabled,
+        "camera_server_connected": payload.camera_server_connected,
         "audio_stream": payload.audio_stream_status,
-    }, separators=(",", ":"))
+    })
+    device.hardware_status_json = json.dumps(health, separators=(",", ":"))
     device.last_seen_at = datetime.now(timezone.utc)
     db.commit()
     return DeviceHeartbeatResponse(
@@ -463,6 +475,8 @@ def set_student_device_session(
     ))
     if device is None:
         raise HTTPException(404, "Paired ESP32-S3 device not found.")
+    if payload.active and not is_live_voice_available():
+        raise HTTPException(503, "Live voice is not available yet; no eligible provider is enabled.")
     try:
         health = json.loads(device.hardware_status_json or "{}")
     except (ValueError, TypeError):
@@ -531,12 +545,21 @@ def queue_student_device_command(
     if device is None:
         raise HTTPException(404, "Paired ESP32-S3 device not found.")
     safe_payload = _validate_command_payload(payload.command, payload.payload)
+    if payload.command == "start_voice" and not is_live_voice_available():
+        raise HTTPException(503, "Live voice is not available yet; no eligible provider is enabled.")
     if payload.command in {"start_voice", "stop_voice"}:
         try:
             health = json.loads(device.hardware_status_json or "{}")
         except (ValueError, TypeError):
             health = {}
         health["session_active"] = payload.command == "start_voice"
+        device.hardware_status_json = json.dumps(health, separators=(",", ":"))
+    elif payload.command in {"camera_start", "camera_stop"}:
+        try:
+            health = json.loads(device.hardware_status_json or "{}")
+        except (ValueError, TypeError):
+            health = {}
+        health["camera_requested"] = payload.command == "camera_start"
         device.hardware_status_json = json.dumps(health, separators=(",", ":"))
     command = StudentDeviceCommand(
         device_id=device.id,

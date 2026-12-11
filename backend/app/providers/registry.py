@@ -8,6 +8,10 @@ from backend.app.providers.openai_compatible import (
 def get_provider(provider_name: str, *, model: str, base_url: str = ""):
     """Build a provider using admin-selected settings and env-only secrets."""
     name = provider_name.strip().lower()
+    if name == "gemini":
+        raise ProviderConfigurationError(
+            "Gemini API is unavailable for this student-facing service under its current age terms."
+        )
     selected_model = model.strip() or (settings.ai_model or "").strip()
     if name == "disabled":
         raise ProviderConfigurationError(
