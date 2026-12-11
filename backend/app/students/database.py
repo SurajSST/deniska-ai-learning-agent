@@ -57,8 +57,9 @@ def upgrade_existing_schema(engine: Engine) -> None:
             "review_note": "TEXT NOT NULL DEFAULT ''",
         },
     }
-    inspector = inspect(engine)
     with engine.begin() as connection:
+        # Reuse this connection: the Postgres pool allows only one, so a second checkout deadlocks.
+        inspector = inspect(connection)
         for table, columns in additions.items():
             if not inspector.has_table(table):
                 continue

@@ -22,3 +22,19 @@ def test_existing_curriculum_tables_receive_additive_columns():
     # The upgrade is idempotent.
     upgrade_existing_schema(engine)
     engine.dispose()
+
+
+def test_upgrade_works_with_a_single_connection_pool(tmp_path):
+    # Mirrors the production Postgres pool (pool_size=1, max_overflow=0).
+    from sqlalchemy.pool import QueuePool
+
+    engine = create_engine(
+        f"sqlite:///{tmp_path / 'one.db'}",
+        poolclass=QueuePool, pool_size=1, max_overflow=0, pool_timeout=1,
+    )
+    with engine.begin() as connection:
+        connection.execute(text("CREATE TABLE curriculum_terms (id VARCHAR(36) PRIMARY KEY, term VARCHAR(100))"))
+
+    upgrade_existing_schema(engine)
+    assert "review_note" in {item["name"] for item in inspect(engine).get_columns("curriculum_terms")}
+    engine.dispose()
