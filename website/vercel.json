@@ -3,15 +3,15 @@
   "rewrites": [
     {
       "source": "/virtual-lab",
-      "destination": "https://deniska-ai-learning-api-git-development-projectdeniska-2622.vercel.app/virtual-lab"
+      "destination": "https://deniska-ai-learning-agent.onrender.com/virtual-lab"
     },
     {
       "source": "/api/v1/:path*",
-      "destination": "https://deniska-ai-learning-api-git-development-projectdeniska-2622.vercel.app/api/v1/:path*"
+      "destination": "https://deniska-ai-learning-agent.onrender.com/api/v1/:path*"
     },
     {
       "source": "/health",
-      "destination": "https://deniska-ai-learning-api-git-development-projectdeniska-2622.vercel.app/health"
+      "destination": "https://deniska-ai-learning-agent.onrender.com/health"
     }
   ]
 }

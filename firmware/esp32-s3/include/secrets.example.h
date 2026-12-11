@@ -7,5 +7,5 @@
 
 // Render backend URL. Keep this separate from runtime-provisioned Wi-Fi credentials.
 // Replace only when the backend host changes; never put router IPs or Wi-Fi secrets here.
-#define DENISKA_API_BASE_URL "https://deniska-learning-api-92ot.onrender.com"
+#define DENISKA_API_BASE_URL "https://deniska-ai-learning-agent.onrender.com"
 
